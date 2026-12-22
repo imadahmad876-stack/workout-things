@@ -8,4 +8,5 @@ body { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .add-steps { display: grid; gap: 20px; } .add-steps li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 14px; align-items: start; } .add-steps b { display: block; font-size: 1.1rem; font-weight: 700; line-height: 1.3; } .add-steps small { display: block; line-height: 1.4; margin-top: 2px; }
 .add-steps .pip { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--sunk); color: var(--c1); } .add-steps .pip.app { background: none; } .add-steps .pip img { width: 46px; height: 46px; border-radius: 22.5%; display: block; } .add-steps .btn { margin-top: 10px; }
 .sheet .add-steps { margin-top: 24px; } .sheet .btn + .add-steps { margin-top: 26px; }
+.stopped { margin-top: 16px; }
 @media (min-width: 720px) { .sheet:not(.full, .wide) .sheet-in { padding-inline: 0; } } /* a card in the middle of the screen is nowhere near the notch */

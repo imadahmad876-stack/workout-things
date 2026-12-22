@@ -20,7 +20,7 @@
     items: Array.isArray(e.items) ? e.items.filter(x => isObj(x) && known(EX, x.id)).slice(0, 40).map(x => tidy({ id: x.id, sets: num(x.sets, 0, 50) ?? 0, reps: num(x.reps, 0, 500), kg: num(x.kg, 0, 700) })) : null,
   }) : null;
   const cleanTest = t => { if (!known(TESTS, t.test) || !isDay(t.date)) return null; const trials = nums(t.trials, 0.01, 999), left = nums(t.left, 0.01, 999), right = nums(t.right, 0.01, 999); if (!trials.length && !(left.length && right.length)) return null; return tidy({ test: t.test, date: t.date, at: num(t.at, 0, 9e15) ?? 0, method: t.method == null ? null : oneOf(t.method, ['video', 'wall', 'manual', 'watch']) || 'manual', fps: num(t.fps, 1, 2000), ...(trials.length ? { trials } : { left, right }) }); };
-  const LIMITS = { sleep: [0, 24], rhr: [20, 150], hrv: [1, 500], sore: [0, 10], energy: [1, 5], pain: [0, 10], kg: [20, 350], vo2: [5, 100], hrr: [0, 150] };
+  const LIMITS = { sleep: [0, 24], rhr: [20, 150], hrv: [1, 500], sore: [0, 10], energy: [1, 5], pain: [0, 10], kg: [20, 350], vo2: [5, 100], hrr: [0, 150], steps: [0, 200000], kcal: [0, 20000], ate: [0, 20000] };
   const cleanDay = v => { const o = {}; for (const k in LIMITS) o[k] = num(v[k], ...LIMITS[k]); o.where = oneOf(v.where, WHERE); tidy(o); const auto = words(v.auto, 80).split(' ').filter(k => known(LIMITS, k) && o[k] != null); if (auto.length) o.auto = auto.join(' '); return Object.keys(o).length ? o : null; };
   function clean(raw) {
     let o = raw; if (typeof raw === 'string') try { o = JSON.parse(raw); } catch (e) { throw new Error('not-ours'); }

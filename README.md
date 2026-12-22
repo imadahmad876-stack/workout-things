@@ -6,7 +6,15 @@ A 12-week coach for jumping higher and moving better in basketball, football, so
 
 **Open it:** https://imadahmad876-stack.github.io/workout-things/jump-coach/
 
-Use Safari the first time. The page shows how to add it to your Home Screen. The address works once this repository is public and GitHub Pages is on (Settings, Pages, branch `main`, folder `/ (root)`).
+Use Safari the first time. The page shows how to add it to your Home Screen. The address works while this repository is public and GitHub Pages is on (Settings, Pages, branch `main`, folder `/ (root)`).
+
+### Garmin numbers
+
+The app can bring in sleep, resting heart rate, HRV, steps, weight, calories from recorded workouts and calories eaten. They come by way of [Intervals.icu](https://intervals.icu/), a free site that Garmin can send its daily numbers to, because Garmin does not let web pages read from it. In the app: Settings, Connect your Garmin.
+
+- The key you paste is kept on that phone only. It is never in a backup, and it only goes to Intervals.icu. Never put a key in this repository.
+- Numbers you type yourself are kept over ones from the watch.
+- Intervals.icu has no field for the calories burned over a whole day, so that number stays in Garmin Connect.
 
 ### What is in here
 
@@ -14,7 +22,7 @@ Use Safari the first time. The page shows how to add it to your Home Screen. The
 | --- | --- |
 | `jump-coach` | The app, ready to use. It is built from `source`, so don't edit it by hand. |
 | `source/coach` | The coach itself: screens, training plan, drills, jump tests. The same files run as a page in Claude. |
-| `source/app` | What the iPhone app adds: icon, offline copy, install steps and the build script. |
+| `source/app` | What the iPhone app adds: icon, offline copy, install steps, the Garmin link and the build script. |
 | `source/tests` | Checks to run after a change. |
 
 ### Changing it

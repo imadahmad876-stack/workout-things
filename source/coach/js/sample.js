@@ -12,7 +12,7 @@
     const log = {}, tests = {}, months = {}; let n = 0; const id = () => 's' + (++n);
     for (let i = 0; i <= 78; i++) {
       const date = E.addDays(today, i - 78), k = Math.max(0, i - 20) / 58, bad = i > 60 && i < 65, m = months[date.slice(0, 7)] = months[date.slice(0, 7)] || { days: {} };
-      if (i < 78) { const sleep = r1(7.3 + k * 0.5 + wob(1.1) - (bad ? 1.4 : 0)); m.days[date.slice(8)] = { sleep, rhr: Math.round(58 - k * 4 + wob(3) + (bad ? 5 : 0)), hrv: Math.round(62 + k * 9 + wob(16) - (bad ? 16 : 0)), sore: Math.max(0, Math.round(2.5 + wob(3) + (bad ? 3 : 0))), energy: Math.min(5, Math.max(1, Math.round(3.6 + wob(1.6) - (bad ? 1 : 0)))), pain: rnd() > 0.85 ? 2 : 0, where: 'knee', ...(i % 7 === 0 ? { kg: r1(78.4 + k * 0.9 + wob(0.6)) } : {}) }; }
+      if (i < 78) { const sleep = r1(7.3 + k * 0.5 + wob(1.1) - (bad ? 1.4 : 0)); m.days[date.slice(8)] = { sleep, rhr: Math.round(58 - k * 4 + wob(3) + (bad ? 5 : 0)), hrv: Math.round(62 + k * 9 + wob(16) - (bad ? 16 : 0)), sore: Math.max(0, Math.round(2.5 + wob(3) + (bad ? 3 : 0))), energy: Math.min(5, Math.max(1, Math.round(3.6 + wob(1.6) - (bad ? 1 : 0)))), pain: rnd() > 0.85 ? 2 : 0, where: 'knee', ...(i % 7 === 0 ? { kg: r1(78.4 + k * 0.9 + wob(0.6)) } : {}), steps: 6200 + (i * 37 % 11) * 520, ...(i % 2 ? { kcal: 310 + (i * 13 % 7) * 45 } : {}) }; }
     }
     const jump = (date, v, test = 'jump', method = 'video') => { tests[id()] = { test, date, method, fps: 240, trials: [r1(v + wob(1.8)), r1(v + wob(1.8)), r1(v + wob(1.8))], at: n }; };
     const full = (date, k) => {

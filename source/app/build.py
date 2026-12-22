@@ -15,7 +15,7 @@ shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
 for d in ('js', 'vendor'): shutil.copytree(os.path.join(PAGE, d), os.path.join(OUT, d))
 shutil.copy(os.path.join(PAGE, 'app.css'), OUT); shutil.copytree(os.path.join(SRC, 'fonts'), os.path.join(OUT, 'fonts'))
 for f in ('app-only.css', 'manifest.json', 'LICENSES.txt'): shutil.copy(os.path.join(SRC, f), OUT)
-shutil.copy(os.path.join(SRC, 'home.js'), os.path.join(OUT, 'js'))
+for f in ('home.js', 'garmin.js'): shutil.copy(os.path.join(SRC, f), os.path.join(OUT, 'js'))
 
 # ---------- icons ----------
 os.makedirs(os.path.join(OUT, 'icons')); svg = read(SRC, 'icon.svg'); inner = re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S)[1]
@@ -29,7 +29,7 @@ page = read(PAGE, 'index.html')
 page = swap(page, '<html lang="en">', '<html lang="en" data-app>'); page = swap(page, '<title>Jump and footwork coach</title>', '<title>Jump Coach</title>')
 page, n = re.subn(r'<meta name="claude:search"[^>]*>\n', '', page); assert n == 1
 page = swap(page, 'width=device-width, initial-scale=1"', 'width=device-width, initial-scale=1, viewport-fit=cover"')
-page, n = re.subn(r'<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https://fonts[^>]*>\n<link rel="stylesheet" href="app.css">\n', '''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+page, n = re.subn(r'<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n<link rel="stylesheet" href="https://fonts[^>]*>\n<link rel="stylesheet" href="app.css">\n', '''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://intervals.icu; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="A 12-week coach for jumping higher and better footwork.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -46,7 +46,7 @@ page, n = re.subn(r'<link rel="preconnect"[^>]*>\n<link rel="preconnect"[^>]*>\n
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="app-only.css">
 ''', page); assert n == 1
-page = swap(page, '<script src="js/app.js"></script>', '<script src="js/home.js"></script>\n<script src="js/app.js"></script>')
+page = swap(page, '<script src="js/app.js"></script>', '<script src="js/home.js"></script>\n<script src="js/garmin.js"></script>\n<script src="js/app.js"></script>')
 write('index.html', page)
 
 # ---------- the offline copy: every file, named after what is in it ----------

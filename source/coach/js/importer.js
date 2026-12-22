@@ -44,9 +44,9 @@
   function csv(S) {
     const q = v => v == null ? '' : /[",\n]/.test(String(v)) || /^[=+\-@]/.test(String(v)) && isNaN(v) ? `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : v, T = ['jump', 'appr', 'broad', 'rsi', 'shuttle', 'hrr'], loads = E.loadByDay(S.log);
     const dates = [...new Set([...Object.keys(S.days), ...S.log.map(e => e.date), ...S.tests.map(t => t.date)])].sort(), r2 = v => v == null ? '' : E.round(v, 2);
-    const head = ['date', 'sleep_h', 'resting_hr_bpm', 'hrv_ms', 'soreness_0_10', 'energy_1_5', 'pain_0_10', 'pain_where', 'weight_kg', 'vo2max', 'standing_jump_cm', 'runup_jump_cm', 'broad_jump_cm', 'bounce_score', 'shuttle_s', 'hr_recovery_bpm', 'hop_left_cm', 'hop_right_cm', 'ankle_left_cm', 'ankle_right_cm', 'training_load', 'game_load', 'landings', 'notes'];
+    const head = ['date', 'sleep_h', 'resting_hr_bpm', 'hrv_ms', 'soreness_0_10', 'energy_1_5', 'pain_0_10', 'pain_where', 'weight_kg', 'vo2max', 'steps', 'workout_kcal', 'eaten_kcal', 'standing_jump_cm', 'runup_jump_cm', 'broad_jump_cm', 'bounce_score', 'shuttle_s', 'hr_recovery_bpm', 'hop_left_cm', 'hop_right_cm', 'ankle_left_cm', 'ankle_right_cm', 'training_load', 'game_load', 'landings', 'notes'];
     const rows = dates.map(d => { const v = S.days[d] || {}, on = id => { const h = E.history(S.tests.filter(t => t.date === d), id); return h[h.length - 1] || {}; }, l = loads[d] || {}, hop = on('hop'), ank = on('ankle');
-      return [d, v.sleep, v.rhr, v.hrv, v.sore, v.energy, v.pain, v.pain ? v.where : '', v.kg, v.vo2, ...T.map(id => r2(on(id).v)), r2(hop.L), r2(hop.R), r2(ank.L), r2(ank.R), l.train, l.play, l.contacts, S.log.filter(e => e.date === d && e.note).map(e => e.note).join(' | ')].map(q).join(','); });
+      return [d, v.sleep, v.rhr, v.hrv, v.sore, v.energy, v.pain, v.pain ? v.where : '', v.kg, v.vo2, v.steps, v.kcal, v.ate, ...T.map(id => r2(on(id).v)), r2(hop.L), r2(hop.R), r2(ank.L), r2(ank.R), l.train, l.play, l.contacts, S.log.filter(e => e.date === d && e.note).map(e => e.note).join(' | ')].map(q).join(','); });
     return [head.join(','), ...rows].join('\n') + '\n';
   }
   J.importer = { read, why, count, csv, findXml };
