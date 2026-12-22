@@ -1,0 +1,18 @@
+/* Shared Playwright setup: the real typeface from disk, and a stand-in for the claude.ai page runtime. */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), serve = require('./serve.js');
+const FONTS = path.join(__dirname, '../app/src/fonts'), SHOTS = require('os').tmpdir() + '/jump-coach-tests/'; let site; // one server for every test in the file
+async function open({ w = 390, h = 844, scale = 1, dark = false, touch = w < 600, claude = null, hash = '', reduced = false, date = null, lang = 'en-US', browser } = {}) {
+  site = site || serve({ dir: path.join(__dirname, '../coach') }); const URL = (await site).url, b = browser || await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, colorScheme: dark ? 'dark' : 'light', hasTouch: touch, isMobile: touch, locale: lang, reducedMotion: reduced ? 'reduce' : 'no-preference', acceptDownloads: true });
+  await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(FONTS, 'archivo.css'), 'utf8').replace(/url\(['"]?([\w-]+\.woff2)['"]?\)/g, 'url(https://fonts.gstatic.com/$1)') }));
+  await ctx.route('https://fonts.gstatic.com/**', r => r.fulfill({ contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(FONTS, path.basename(r.request().url()))) }));
+  const errors = [], outside = []; ctx.on('request', r => { const u = r.url(); if (!/^(http:\/\/localhost:\d+\/|blob:|data:|https:\/\/fonts\.)/.test(u)) outside.push(u); });
+  if (claude) await ctx.addInitScript(claude); if (date) await ctx.clock.install({ time: new Date(date) });
+  const p = await ctx.newPage(); p.on('pageerror', e => errors.push('PAGE ' + e.message + '\n' + (e.stack || '').split('\n').slice(1, 4).join('\n'))); p.on('console', m => { if (m.type() === 'error') errors.push('CONSOLE ' + m.text()); });
+  await p.goto(URL + hash); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
+  const shot = (name, o = {}) => p.screenshot({ path: SHOTS + name + '.png', ...o });
+  // How far anything sticks out sideways, and any text below 13px.
+  const audit = () => p.evaluate(() => { const out = { wide: [], tiny: [], small: [] }, W = document.documentElement.clientWidth, seen = new Set(); for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue; const s = getComputedStyle(e); if (s.visibility === 'hidden' || e.closest('.sr')) continue; if (r.right > W + 1 && !e.closest('svg') && !e.closest('.scroll-table')) out.wide.push(`${e.tagName}.${e.className} ${Math.round(r.right - W)}`); const t = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); if (t) { let fs = parseFloat(s.fontSize); if (e.closest('svg') && e.ownerSVGElement) { const m = e.getScreenCTM(); fs *= Math.hypot(m.a, m.b); } if (fs < 12.95 && !e.closest('.pic')) out.tiny.push(`${e.tagName}.${e.className.baseVal ?? e.className} ${fs.toFixed(1)} "${e.textContent.trim().slice(0, 24)}"`); } if (/^(BUTTON|A|SUMMARY)$/.test(e.tagName) && !e.closest('.pic') && (r.height < 43.5 || r.width < 40) && !e.classList.contains('link') && !(e.tagName === 'A' && e.closest('dd'))) { const k = `${e.tagName}.${e.className} "${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)}" ${Math.round(r.width)}x${Math.round(r.height)}`; if (!seen.has(k)) { seen.add(k); out.small.push(k); } } } return out; });
+  return { b, ctx, p, errors, outside, shot, audit, close: () => b.close() };
+}
+module.exports = { open, SHOTS };

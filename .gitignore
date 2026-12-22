@@ -1,0 +1,4 @@
+jump-coach.new/
+node_modules/
+__pycache__/
+.DS_Store

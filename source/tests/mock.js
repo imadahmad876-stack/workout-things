@@ -1,0 +1,10 @@
+/* A stand-in for the page runtime: private database that survives reloads, sign-in, Claude, downloads. Tests change it through window.__mock. */
+const fs = require('fs'), path = require('path'), src = fs.readFileSync(path.join(__dirname, 'fakedb.js'), 'utf8');
+module.exports = (opt = {}) => `${src}
+if (location.protocol.startsWith('http')) (() => { const O = ${JSON.stringify(opt)}, K = '__fakedb'; let docs = {}; try { docs = JSON.parse(localStorage.getItem(K) || 'null') || O.docs || {}; } catch (e) {} const db = makeFakeDb({ uid: O.uid || 'u1', delay: O.delay || 5, docs, canWrite: O.canWrite !== false }), M = window.__mock = { db, calls: [], saved: [], reply: 'Focus on **landing**.\\n- Two sessions\\n- One test', json: null, error: null, chunk: 20 };
+  if (O.down || localStorage.getItem('__down')) db.setDown(true); const keep = () => localStorage.setItem(K, JSON.stringify(docs)); setInterval(keep, 40); addEventListener('pagehide', keep);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function sample(input, o = {}) { M.calls.push({ input, opts: Object.keys(o), cache: o.cache }); if (M.error) { await wait(30); throw { ...M.error }; } let t = ''; for (const c of M.reply.match(/.{1,12}|\\n/gs)) { await wait(M.chunk); if (o.signal && o.signal.aborted) throw { code: 'cancelled', message: 'cancelled', text: t }; t += c; o.onText && o.onText({ text: t, delta: c }); } return { text: t, truncated: false, modelTierApplied: 'default' }; }
+  sample.json = async (input, o = {}) => { M.calls.push({ input, json: true }); await wait(60); if (o.signal && o.signal.aborted) throw { code: 'cancelled' }; if (M.error) throw { ...M.error }; return M.json; };
+  const has = { db: O.noDb ? null : db, user: Object.freeze({ id: async () => O.anon ? null : O.uid || 'u1' }), sample: O.noSample ? null : sample, downloads: O.noDownloads ? null : { save: async f => { M.saved.push(f); return { status: 'saved' }; } } };
+  window.claude = Object.freeze({ use: async n => { await wait(O.slow || 10); return has[n] ?? null; } }); })();`;
