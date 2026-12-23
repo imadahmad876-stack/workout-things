@@ -39,6 +39,23 @@
     return { sets, reps, rpe, rest: w <= 4 ? 75 : w <= 8 ? 105 : 120 };
   }
 
+  /* ---------- training in a living room ----------
+     The floor needed is about 6 by 6 feet (2 by 2 m). The ceiling and the neighbours decide the rest.
+     Going up onto your toes lifts you before you even leave the floor. A wall-touch test already counts that, a filmed or typed one does not. */
+  const RANK = { still: 0, hop: 1, head: 2, up: 3 }, MODE = { quiet: 0, low: 1, hips: 2, full: 3 }, TOES = 10, SPARE_AIR = 10, CEILING = 244;
+  function roomOf(profile, best) {
+    const h = profile.height || 178, reach = profile.reach || h * 1.33, ceiling = profile.ceiling || CEILING, eq = profile.homeEq || (profile.eq === 'db' ? 'db' : 'none');
+    const jump = best ? best.v + (best.method === 'wall' ? 0 : TOES) : (profile.base || { new: 45, some: 55, adv: 65 }[profile.level] || 55) + TOES, gap = ceiling - h - jump;
+    const mode = profile.quiet || ceiling - h < 25 ? 'quiet' : ceiling - reach - jump >= SPARE_AIR ? 'full' : gap >= SPARE_AIR ? 'hips' : 'low';
+    return { mode, gap, ceiling, eq, guess: !best && !profile.base };
+  }
+  const fits = (id, room) => !!EX[id] && EX[id].room != null && RANK[EX[id].room] <= MODE[room.mode];
+  const ROOM_CUTS = ['c_slide', 'c_stick', 'c_drop'], ROOM_FEET = ['r_vee', 'r_inout', 'r_turn'];
+  const ROOM_NOTE = { // how a move changes when there is no space to travel, or no height
+    r_inout: 'On the spot: one box, no travelling forward.', react: 'One step out and one step back.', skater: 'Short leaps, about 3 ft (1 m).', calf: 'Flat floor is fine if you have no step.', easy: 'Outside if you can, or march on the spot.', nordic: 'Hook your heels under a sofa.',
+  };
+  const roomNote = (i, room) => { const n = i.id === 'psj' && room.mode === 'hips' ? 'Hands on your hips. The ceiling is too low to reach up.' : i.id === 'react' && MODE[room.mode] < 2 ? 'One step out and one step back. On a jump call, go up onto your toes.'   : room.mode === 'quiet' && ROOM_CUTS.includes(i.id) ? 'Quiet feet. Place each step instead of stamping it.' : ROOM_NOTE[i.id]; return n && !i.note ? { ...i, note: n } : i; };
+
   /* ---------- what goes in each session ----------
      pr = priority. When time is short, 3s go first, then 2s. 1s always stay. */
   function build(type, ctx) {
@@ -69,7 +86,26 @@
     const react = it('feet', 1, 'react', vol(P === 3 ? 4 : 3), { secs: 20 }, 60);
 
     let list;
-    if (type === 'A') {
+    if (ctx.room) {
+      const can = id => fits(id, ctx.room), some = (...xs) => xs.filter(x => x && can(x.id)), tall = can('hipjump'), hop = can('pogo'), cutAt = i => ROOM_CUTS[(w - 1 + i) % 3], feetAt = i => ROOM_FEET[(w - 1 + i) % 3];
+      const cuts = (pr, i, sets = 3) => it('feet', pr, cutAt(i), vol(sets), { reps: 5 }, 35), beats = (pr, i) => it('feet', pr, feetAt(i), vol(3), { secs: 15 }, 25), fast = (pr, sets) => jump(pr, 'toes', sets, 5, 60);
+      const high = P === 1 ? 'psj' : can('cmj') ? 'cmj' : 'hipjump', lunge = single.id === 'stepup' || (single.id === 'loadj' && !tall) ? it('lift', 2, 'slsq', acc, { reps: 6 }, 60, { rpe: 7 }) : single;
+      const main = { 1: [jump(1, high, 4, 3, 75), jump(2, 'skater', 3, 3, 50)], 2: [jump(1, high, 4, 3, 90), jump(2, 'twice', 3, 3, 75)], 3: [jump(1, 'twice', 4, 3, 90), jump(1, 'stepj', 4, 2, 90)] }[P];
+      const power = tall ? some(...main) : [fast(1, P === 3 ? 5 : 4), ...some(P === 1 ? jump(2, 'skater', 3, 3, 50) : jump(2, 'slpogo', 3, 7, 45))];
+      if (type === 'A') list = days === 2
+        ? [...some(jump(2, ...spring, 45)), ...power, squat, hinge, cuts(2, 0), calf, it('core', 3, 'sidepl', 2, { secs: 30 }, 20)]
+        : [...some(jump(2, ...spring, 45), P === 1 && jump(1, 'snap', 3, 4, 40)), ...power, squat, lunge, calf, it('core', 3, P === 1 ? 'sidepl' : 'cope', 2, { secs: P === 1 ? 30 : 20 }, 25)];
+      else if (type === 'B') {
+        const feet = [...some(beats(2, 0)), cuts(1, 0), cuts(1, 1), ...(days === 2 ? [] : [cuts(2, 2)]), react];
+        list = days === 2 ? [...feet, ...(tall && P > 1 ? [jump(2, 'stepj', 3, 2, 80)] : some(jump(2, 'snap', 3, 4, 40))), lunge, ham, soleus]
+          : [...feet, ...some(jump(3, 'line', 3, 14, 35)), it('core', 2, 'cope', 2, { secs: P === 1 ? 15 : 20 }, 30), it('lift', 3, 'tib', 2, { reps: 20 }, 30), it('mob', 3, 'ankle', 2, { reps: 10 }, 15)];
+      } else if (type === 'C') {
+        const hops = { 1: some(jump(2, 'line', 3, 14, 35), jump(2, 'snap', 3, 4, 40), jump(1, 'slpogo', 3, 6, 45)), 2: [...some(jump(2, 'slpogo', 3, 7, 45)), tall ? jump(1, 'stepj', 4, 2, 90) : fast(1, 4)], 3: [...some(jump(2, 'slpogo', 3, 7, 45)), ...(tall ? [jump(1, 'stepj', 4, 2, 90), jump(1, high, 3, 2, 90)] : [fast(1, 5)])] }[P];
+        list = [...(hops.length ? hops : [fast(1, 4)]), hinge, ham, soleus, it('core', 3, 'deadbug', 2, { reps: 8 }, 25), it('lift', 3, 'bridge', 2, { reps: 10 }, 30)];
+      } else if (type === 'D') list = [...some(beats(2, 1)), cuts(1, 1), cuts(1, 2), { ...react, sets: vol(4) }, ...some(jump(2, 'skater', 3, 3, 50)), it('hold', 2, 'iso', 3, { secs: 40 }, 45), it('hold', 3, 'calfiso', 2, { secs: 30 }, 30)];
+      else return [];
+      list = list.map(i => roomNote(i, ctx.room));
+    } else if (type === 'A') {
       list = days === 2
         ? [jump(2, ...spring, 45), ...JUMPS, squat, hinge, drill(2, sport(0), 3), calf, it('core', 3, 'sidepl', 2, { secs: 30 }, 20)]
         : [jump(2, ...spring, 45), ...(P === 1 ? [jump(1, 'snap', 3, 4, 40)] : []), ...JUMPS, squat, single, calf, it('core', 3, P === 1 ? 'sidepl' : 'cope', 2, { secs: P === 1 ? 30 : 20 }, 25)];
@@ -91,10 +127,12 @@
   }
 
   // One extra block aimed at whatever the tests say is holding you back.
-  function focusItem(link, w) {
+  function focusItem(link, w, room) {
+    if (room && link && !fits({ side: 'split', ankle: 'ankle', approach: 'stepj', spring: 'pogo' }[link.id] || 'split', room)) return null;
+    if (room && link && link.id === 'approach') return { slot: 'focus', pr: 1, id: 'stepj', sets: 3, reps: 2, rest: 60, note: 'Extra practice on the steps that feed your run-up jump.' };
     if (!link) return w <= 4 ? { id: 'ankle', sets: 2, reps: 10, rest: 15 } : null;
     const f = {
-      side: { id: w <= 8 ? 'split' : 'stepup', sets: 2, reps: 8, rest: 60, rpe: 7, only: link.side, note: `Extra work for your ${link.side} leg only.` },
+      side: { id: w <= 8 || room ? 'split' : 'stepup', sets: 2, reps: 8, rest: 60, rpe: 7, only: link.side, note: `Extra work for your ${link.side} leg only.` },
       ankle: { id: 'ankle', sets: 3, reps: 12, rest: 15, note: 'Extra ankle range, before you load it.' },
       approach: { id: 'pen', sets: 3, reps: 3, rest: 40, note: 'Extra practice on the steps that feed your run-up jump.' },
       spring: { id: 'pogo', sets: 3, reps: 15, rest: 40, note: 'Extra quick contacts. Off the floor fast.' },
@@ -157,20 +195,40 @@
     return weeks;
   }
 
-  // The full content of one planned session. `link` is the weak link from the tests, `anchor` whether heels can be held down.
-  function session(profile, s, link) {
-    const eq = profile.eq || 'none', level = profile.level || 'some', mins = profile.mins || 45, sports = profile.sports && profile.sports.length ? profile.sports : ['bball'];
+  // The full content of one planned session. `link` is the weak link from the tests, `room` the living room it has to fit in, if any.
+  function session(profile, s, link, room) {
+    const eq = room ? room.eq : profile.eq || 'none', level = profile.level || 'some', mins = profile.mins || 45, sports = profile.sports && profile.sports.length ? profile.sports : ['bball'];
     if (s.type === 'T') return { ...s, items: [], mins: 30, contacts: 0, tests: ['jump', 'appr', 'shuttle', 'hop', 'ankle'] };
-    const base = build(s.type, { week: s.week, level, eq, sports, days: cleanDays(profile.days).length || 3 });
-    const f = focusItem(link, s.week);
+    const base = build(s.type, { week: s.week, level, eq, sports, days: cleanDays(profile.days).length || 3, room });
+    const f = focusItem(link, s.week, room);
     if (f && !(isTaper(s.week)) && (link ? true : s.type === 'A' || s.type === 'C')) {
       const same = base.findIndex(i => i.id === f.id);
       if (same >= 0 && !f.only) base[same] = { ...base[same], pr: 1, sets: Math.min(base[same].sets + 1, 5), note: f.note };
       else if (f.only || same < 0) base.splice(f.id === 'ankle' || f.id === 'pen' || f.id === 'pogo' ? 0 : base.length, 0, { slot: 'focus', pr: 1, ...f, key: 'focus' });
     }
     const items = fit(base.map(i => ({ ...i, eq })), mins, level);
-    return { ...s, items, mins: totalMins(items, mins), warm: WARM(mins), contacts: contactsOf(items) };
+    return { ...s, items, mins: totalMins(items, mins), warm: WARM(mins), contacts: contactsOf(items), ...(room ? { room } : {}) };
   }
+
+  /* ---------- posture ----------
+     Two short routines that take turns: one opens the chest, upper back and hips, the other strengthens what holds them there.
+     They sit beside the plan, count as easy work, and never stand in for a planned session. */
+  const POSTURE_GOAL = 3; // a week
+  const AVOID = { knee: ['mob', 'birddog', 'sidepl'], ankle: ['sidepl'], hip: ['mob', 'birddog', 'bow', 'sidepl', 'row'], back: ['mob', 'bow', 'cobra', 'row', 'birddog'], other: ['chintuck', 'angel', 'bow', 'door', 'cobra', 'row', 'birddog', 'sidepl'] };
+  function posture(profile, { n = 0, week = 1, pain = { level: 'ok' }, eq } = {}) {
+    const P1 = phaseOf(E.clamp(week, 1, 12)).n, sore = pain.level !== 'ok' ? pain.where || 'other' : null, no = AVOID[sore] || [], open = n % 2 === 0;
+    const it = (id, sets, dose, rest) => ({ slot: 'posture', pr: 1, id, eq: eq || profile.homeEq || (profile.eq === 'none' || !profile.eq ? 'none' : 'db'), sets, ...dose, rest });
+    const reps = [8, 10, 12][P1 - 1], more = P1 > 1 ? 3 : 2;
+    const slow = { note: 'Hold each one for 3 seconds.' };
+    const sets = open
+      ? [it('chintuck', 2, { reps: 8, ...slow }, 15), it('bow', 2, { secs: 40 }, 15), it('door', 2, { secs: 30 }, 15), it('mob', 1, { secs: 45 }, 0), it('angel', more, { reps }, 20)]
+      : [it('cobra', 2, { reps, ...slow }, 25), it('row', more, { reps }, 35), it('birddog', 2, { reps: P1 === 1 ? 5 : 6, ...slow }, 15), it('sidepl', 2, { secs: [20, 25, 30][P1 - 1] }, 15)];
+    const items = sets.filter(i => !no.includes(i.id)), cut = items.length < sets.length;
+    for (const i of [it('chintuck', 2, { reps: 8, ...slow }, 15), it('deadbug', 2, { reps: 8 }, 20), it('bridge', 2, { reps: 8 }, 25), it('breath', 1, { secs: 120 }, 0)]) if (items.length < 4 && !no.includes(i.id) && !items.some(x => x.id === i.id)) items.push(i);
+    const changes = cut ? [`Moves that touch a sore ${sore === 'other' ? 'spot' : sore} are left out today.`] : [];
+    return { type: 'P', key: 'posture', name: open ? 'Posture: open up' : 'Posture: hold it', open, items, warm: 0, contacts: 0, mins: Math.round(items.reduce((s, i) => s + itemSecs(i), 0) / 60), posture: true, changes };
+  }
+  const postureDone = (log, from, to) => log.filter(e => e.key === 'posture' && (!from || e.date >= from) && (!to || e.date <= to));
 
   /* ---------- changing a session on the day ---------- */
   const HOLD = { knee: 'iso', ankle: 'calfiso', hip: 'bridge', back: 'deadbug', other: 'iso' };
@@ -185,6 +243,7 @@
   function recovery(s, profile, pain) {
     const sore = pain && pain.level !== 'ok' ? pain.where || 'other' : null, spare = SPARE[sore] || {}, mid = sore === 'back' || sore === 'hip' ? ['ankle'] : [...new Set(['mob', 'sidepl'].map(id => spare[id] || id))];
     const items = [{ slot: 'rec', id: 'easy', sets: 1, secs: 600, rest: 0 }, ...mid.map(id => ({ slot: 'rec', id, ...DOSE[id] })), { slot: 'rec', id: 'breath', sets: 1, secs: 240, rest: 0 }].map(i => ({ pr: 1, eq: 'none', ...i }));
+    if (s.room) items.forEach((i, k) => { items[k] = roomNote(i, s.room); });
     return { ...s, name: 'Recovery', items, mins: totalMins(items, 30) - 5, warm: 0, contacts: 0, recovery: true };
   }
   function adapt(s, { zone, pain = { level: 'ok' } }, profile) {
@@ -194,13 +253,14 @@
     }
     if (pain.level === 'stop') return { ...recovery(s, profile, pain), changes: [`Pain is ${pain.pain}/10, so there is no jumping, cutting or heavy lifting today.`] };
     if (zone === 'recover') return { ...recovery(s, profile, pain), changes: ['Your check-in says recover, so today is easy movement. The hard session keeps for tomorrow.'] };
-    const eq = profile.eq || 'none', changes = []; let items = s.items.map(i => ({ ...i }));
+    const eq = s.room ? s.room.eq : profile.eq || 'none', changes = []; let items = s.items.map(i => ({ ...i }));
     if (pain.level === 'care') {
-      const hard = items.filter(i => EX[i.id].impact >= 2), hold = HOLD[pain.where] || 'iso', spare = SPARE[pain.where] || {}, gentle = (profile.sports || ['bball']).map(x => GENTLE_DRILL[x]);
+      const hard = items.filter(i => EX[i.id].impact >= 2), hold = HOLD[pain.where] || 'iso', spare = SPARE[pain.where] || {}, gentle = s.room ? ['c_slide', 'c_drop'] : (profile.sports || ['bball']).map(x => GENTLE_DRILL[x]);
       let g = 0; const used = new Set();
       items = items.flatMap(i => {
         const e = EX[i.id];
-        if (e.impact >= 2) { if (i.slot === 'feet' && g < gentle.length && !items.some(x => x.id === gentle[g])) return [{ ...i, id: gentle[g++] }]; return []; }
+        if (e.fast) return []; // nothing quick on a sore joint, even without a landing
+        if (e.impact >= 2) { if (i.slot === 'feet') while (g < gentle.length) { const id = gentle[g++]; if (!items.some(x => x.id === id)) return [{ ...i, id }]; } return []; }
         if (pain.where === 'back' && (i.id === 'hinge' || i.id === 'squat')) return [];
         const to = spare[i.id]; if (to) { if (to === hold || used.has(to) || items.some(x => x.id === to)) return []; used.add(to); return [{ slot: i.slot, pr: i.pr, eq: 'none', id: to, ...DOSE[to] }]; }
         if (e.contacts && i.reps) return [{ ...i, sets: Math.max(1, Math.round(i.sets / 2)) }];
@@ -211,7 +271,7 @@
       // Taking the jumps out can leave a short session nearly empty, so top it up with work that is safe for a sore joint.
       for (const [slot, id] of [['mob', 'ankle'], ['core', 'sidepl'], ['core', 'deadbug'], ['rec', 'easy']]) if (items.length < 4 && !spare[id] && !items.some(i => i.id === id)) items.push({ slot, id, pr: 2, eq: 'none', ...DOSE[id] });
       if (hard.length) changes.push('Hard landings and sharp cuts are out until the pain settles.');
-      changes.push('Hops are halved, and steady holds come first.');
+      changes.push(items.some(i => EX[i.id].contacts && i.reps) ? 'Hops are halved, and steady holds come first.' : 'Steady holds come first.');
     }
     if (zone === 'ease') {
       items = items.map(i => i.slot === 'hold' ? i : ({ ...i, sets: i.sets > 2 ? i.sets - 1 : i.sets, rpe: i.rpe ? Math.min(i.rpe, 7) : i.rpe }));
@@ -219,6 +279,7 @@
       items = items.map(i => swap[i.id] && !items.some(x => x.id === swap[i.id]) ? { ...i, id: swap[i.id] } : i);
       changes.push('One set fewer on most things, and nothing to the limit.');
     }
+    if (s.room) items = items.map(i => roomNote(i, s.room));
     return { ...s, items, mins: totalMins(items, profile.mins || 45), contacts: contactsOf(items), changes, ...(pain.level === 'care' ? { sore: pain.where || 'other' } : {}) };
   }
 
@@ -248,26 +309,26 @@
   }
 
   /* ---------- a session Claude wrote, checked before anyone trains with it ---------- */
-  function checkCustom(raw, profile) {
-    const eq = profile.eq || 'none', level = profile.level || 'some', list = Array.isArray(raw && raw.items) ? raw.items : [];
+  function checkCustom(raw, profile, room) {
+    const eq = room ? room.eq : profile.eq || 'none', level = profile.level || 'some', list = Array.isArray(raw && raw.items) ? raw.items : [];
     const int = (v, lo, hi) => { v = Math.round(Number(v)); return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
     const items = [];
     for (const r of list.slice(0, 10)) {
       const e = r && EX[r.id]; if (!e || r.id === 'warm' || items.some(x => x.id === r.id)) continue;
-      if (e.eq === 'db' && eq === 'none') continue; if (level === 'new' && e.impact >= 3) continue;
+      if (room && !fits(r.id, room)) continue; if (e.eq === 'db' && eq === 'none') continue; if (level === 'new' && e.impact >= 3) continue;
       const i = { slot: ['rhythm', 'cut', 'sport', 'react'].includes(e.group) ? 'feet' : e.lift ? 'lift' : 'jump', pr: 2, id: r.id, eq, sets: int(r.sets, 1, 5) || 3, rest: int(r.rest, 15, 180) || 60 };
       if (e.group === 'cut' || e.group === 'sport') i.rounds = 1;
       else if (e.group === 'rhythm' || e.group === 'react' || e.hold || e.timed) i.secs = int(r.secs, 10, e.timed ? 900 : 60) || (e.timed ? 300 : 20);
       else i.reps = int(r.reps, 1, QUICK.has(r.id) ? 20 : 15) || 5;
       if (e.lift) i.rpe = 7;
-      items.push(i);
+      items.push(room ? roomNote(i, room) : i);
     }
     if (!items.length) return null;
     const out = fit(items, Math.max(20, Math.min(75, Number(raw.mins) || profile.mins || 45)), level);
-    return { type: 'X', name: String(raw.name || 'Custom session').slice(0, 60), key: null, items: out, mins: totalMins(out, 45), warm: 7, contacts: contactsOf(out) };
+    return { type: 'X', name: String(raw.name || 'Custom session').slice(0, 60), key: null, items: out, mins: totalMins(out, 45), warm: 7, contacts: contactsOf(out), ...(room ? { room } : {}) };
   }
 
   const goalFor = (base, level) => base * (level === 'new' ? 1.1 : level === 'adv' ? 1.05 : 1.08);
 
-  return { PHASES, TYPES, CAP, phaseOf, isEasy, isTaper, isTest, schedule, session, adapt, rx, left, status, weekOf, contactsOf, totalMins, itemSecs, workSecs, order, checkCustom, goalFor, secsText, DRILLS };
+  return { PHASES, TYPES, CAP, phaseOf, isEasy, isTaper, isTest, schedule, session, adapt, rx, left, status, weekOf, contactsOf, totalMins, itemSecs, workSecs, order, checkCustom, goalFor, secsText, DRILLS, roomOf, fits, posture, postureDone, POSTURE_GOAL, CEILING };
 });

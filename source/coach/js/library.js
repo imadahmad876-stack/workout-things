@@ -1,5 +1,7 @@
 /* The training content: exercises, footwork drills, tests, reaction calls and sources.
    impact: 0 none, 1 low, 2 medium, 3 high. contacts: foot contacts per rep. sided: reps are for each side.
+   room: what a move needs indoors. 'still' makes no thud, 'hop' leaves the floor a little, 'head' is a full jump with
+   the hands on the hips, 'up' is a full jump with the arms overhead. No room at all means it needs a court or a field.
    Pictures: fig = moving athlete, field = top-down drill in yards, feet = footprints. */
 (function (root, make) {
   const api = make();
@@ -26,6 +28,7 @@
   const V = { jump: [-52, 166, 104, 176], stand: [-52, 124, 104, 134], wide: [-92, 134, 184, 144], floor: [-62, 74, 124, 82] };
   // Load, leave the floor, float, land.
   const leap = (air, o = {}) => [f(420, 'io', { ...TALL, ...o.from }, 260), f(420, 'io', { ...LOAD, ...o.load }, o.pause || 0), f(150, 'in', { t: 4, n: [-2, -3, 44], a: [150, 165], ...o.go }), f(300, 'up', { ...APEX, air, ...o.top }), f(290, 'dn', { t: 8, n: [14, -10, 26], a: [70, 100], ...o.fall }), f(150, 'out', { ...LAND, ...o.land }, 480)];
+  const HIPS = p => ({ ...p, a: [-44 - p.t, 40 - p.t] }); // hands on the hips, whatever the lean
   const rep = (top, bottom, down = 1600, up = 650, hold = 150) => [f(up, 'io', top, 350), f(down, 'io', bottom, hold)];
 
   const EX = {
@@ -324,6 +327,89 @@
       fig: { v: V.floor, key: 0, frames: [f(0, '', { t: -90, hd: -90, n: [142, 12, 0], a: [70, 118], pin: 'h', x: -2 }, 1000)] },
     },
 
+    /* ===== jumps that fit in a living room ===== */
+    hipjump: {
+      name: 'Hands-on-hips jumps', group: 'power', impact: 2, contacts: 1,
+      how: 'Hands on your hips, and they stay there. Dip fast and jump straight up as high as you can.',
+      cues: ['Fast dip, faster up', 'Chest tall, eyes on the wall', 'Land softly where you took off'],
+      miss: 'Drifting forward. Pick a spot on the floor and land on it.', why: 'Full effort from the legs, with no hands to hit the ceiling.',
+      fig: { v: V.jump, key: 3, frames: leap(30, { from: HIPS({ t: 1 }), load: HIPS({ t: 38, n: [70, -31, 0] }), go: HIPS({ t: 4 }), top: { ...HIPS({ t: 0 }), b: HIPS({ t: 0 }).a }, fall: HIPS({ t: 8 }), land: HIPS({ t: 32 }) }) },
+    },
+    toes: {
+      name: 'Fast squat to your toes', group: 'power', impact: 0, fast: true,
+      how: 'Dip into a half squat, then stand up as fast as you can and finish high on your toes. Your feet never leave the floor.',
+      cues: ['Easy down, fast up', 'Finish tall: hips, knees and ankles straight', 'Hold the top for one second'],
+      miss: 'Standing up at normal speed. Only the fast ones count.', why: 'The push of a jump without the landing, for low ceilings and people downstairs.',
+      fig: { v: V.stand, key: 1, frames: [f(700, 'io', { t: 36, n: [68, -32, 0], a: [20, 60] }, 250), f(200, 'in', { t: -1, n: [0, -1, 46], a: [56, 104] }, 1000), f(420, 'io', { t: 1, n: [0, 0, 0], a: [6, 18] }, 260)] },
+    },
+    twice: {
+      name: 'Jump, land, jump', group: 'spring', impact: 2, contacts: 2,
+      how: 'Make a small jump. The moment you land, go straight back up as high as you can. That is one rep.',
+      cues: ['First one small, second one big', 'Short stop on the floor', 'Stick the last landing'],
+      miss: 'Sinking deep before the second jump.', why: 'The quick rebound of jumping off a step, with no step to jump off.',
+      fig: { v: V.jump, key: 4, frames: [f(380, 'io', HIPS({ t: 1, n: [0, 0, 0] }), 260), f(240, 'io', HIPS({ t: 18, n: [34, -20, 0] })), f(210, 'up', HIPS({ t: 0, n: [2, -6, 46], air: 10 })), f(210, 'dn', HIPS({ t: 10, n: [18, -14, 14] })), f(120, 'out', HIPS({ t: 24, n: [44, -26, 0] })), f(310, 'up', HIPS({ t: 0, n: [2, -10, 50], air: 32 })), f(300, 'dn', HIPS({ t: 8, n: [14, -10, 26] })), f(150, 'out', HIPS({ t: 32, n: [55, -29, 0] }), 520)] },
+    },
+    stepj: {
+      name: 'One-step jumps', group: 'approach', impact: 2, contacts: 2, sided: true,
+      how: 'Start one long step back. Step in low, bring the other foot through fast and jump straight up off both.',
+      cues: ['Long low step, quick second foot', 'Both feet plant under your hips', 'Go up, not forward'],
+      miss: 'Floating forward. All the speed goes up.', why: 'The last two steps of a run-up jump, in about six feet (2 m) of floor.',
+      fig: { v: [-72, 166, 144, 176], key: 3, frames: [f(0, '', { t: 3, n: [0, 0, 0], a: [6, 18], x: -36, pin: 'h' }, 300), f(360, 'io', { t: 8, n: [40, 4, -8], f: [-34, -46, 40], a: [-30, 0], x: -10, pin: 'h' }), f(190, 'out', { ...HIPS({ t: 30 }), n: [58, -26, 0], f: [44, -30, 0], x: 10, pin: 'h' }, 40), f(320, 'up', { ...HIPS({ t: 0 }), n: [2, -10, 50], f: [6, -16, 48], air: 32, x: 18, pin: 'h' }), f(300, 'dn', { ...HIPS({ t: 8 }), n: [14, -10, 26], x: 20, pin: 'h' }), f(150, 'out', { ...HIPS({ t: 32 }), n: [55, -29, 0], x: 18, pin: 'h' }, 520)] },
+    },
+
+    /* ===== posture ===== */
+    chintuck: {
+      name: 'Chin tucks', group: 'posture', impact: 0,
+      how: 'Stand with your back to a wall, or sit tall. Slide your chin straight back, as if making a double chin. Hold for three seconds, then let go.',
+      cues: ['Eyes stay level', 'Slide back, do not nod', 'Long neck, loose shoulders'],
+      miss: 'Tipping the head back or looking down.', why: 'Works the small muscles at the front of the neck that hold your head over your shoulders.',
+      fig: { v: [-44, 122, 88, 66], key: 1, props: [['wall', -14, 0, 6, 140]], frames: [f(700, 'io', { t: 1, hd: 34, n: [2, -2, 0], a: [4, 12] }, 500), f(700, 'io', { t: -1, hd: 0, n: [2, -2, 0], a: [2, 10] }, 1400)] },
+    },
+    angel: {
+      name: 'Wall angels', group: 'posture', impact: 0,
+      how: 'Back, hips and head on a wall, elbows bent like a goalpost. Slide your arms up and down with nothing coming off the wall.',
+      cues: ['Ribs down, lower back close to the wall', 'Elbows and wrists stay near the wall', 'Stop where the arms want to peel off'],
+      miss: 'Arching the back to get the arms higher.', why: 'Frees the shoulders and upper back, so you can reach straight up.',
+      fig: { v: [-56, 146, 112, 156], front: true, key: 0, props: [['wall', -46, 0, 92, 142]], frames: rep({ t: 0, n: [6, 1, 0], f: [-6, -1, 0], a: [152, 172], b: [-152, -172] }, { t: 0, n: [6, 1, 0], f: [-6, -1, 0], a: [66, 172], b: [-66, -172] }, 1500, 1500, 300) },
+    },
+    bow: {
+      name: 'Chair chest opener', group: 'posture', impact: 0, hold: true,
+      how: 'Hands on a counter or the back of a sturdy chair. Walk your feet back, push the hips away and let your chest sink between your arms.',
+      cues: ['Long arms, soft knees', 'Sink the chest, not the lower back', 'Sink a little more as you breathe out'],
+      miss: 'Hanging into the lower back.', why: 'Loosens the upper back and shoulders after hours of sitting.',
+      fig: { v: [-62, 104, 124, 114], key: 0, props: [['box', 44, 0, 5, 54], ['box', 44, 26, 28, 5], ['box', 67, 0, 5, 26]], frames: rep({ t: 74, hd: 72, n: [-6, -10, 0], a: [94, 90], b: [94, 90], x: -28 }, { t: 82, hd: 78, n: [-6, -10, 0], a: [104, 96], b: [104, 96], x: -28 }, 1500, 1500, 900) },
+    },
+    door: {
+      name: 'Doorway chest stretch', group: 'posture', impact: 0, hold: true,
+      how: 'Forearms on a door frame, elbows just below shoulder height. Take a small step through until you feel the front of your chest.',
+      cues: ['Small step, no forcing', 'Ribs down', 'Shoulders away from the ears'],
+      miss: 'Arching the lower back instead of opening the chest.', why: 'Opens the front of the shoulders, so the upper back can hold them in place.',
+      fig: { v: V.stand, key: 1, props: [['wall', -14, 0, 6, 122]], frames: rep({ t: 0, n: [10, 2, 0], f: [-12, -18, 12], a: [-28, 172], x: 0, pin: 'n' }, { t: 9, n: [22, -8, 0], f: [-14, -26, 22], a: [-72, 176], x: 6, pin: 'n' }, 1500, 1500, 900) },
+    },
+    cobra: {
+      name: 'Face-down chest lift', group: 'posture', impact: 0,
+      how: 'Lie face down, arms by your sides, thumbs out. Squeeze the shoulder blades and lift your chest an inch or two (3 to 5 cm). Hold for three seconds.',
+      cues: ['Look at the floor, long neck', 'Shoulder blades back and down', 'Toes stay on the floor'],
+      miss: 'Cranking up with the lower back. Keep it small.', why: 'Builds the upper-back muscles that keep you tall when you are tired.',
+      fig: { v: [-82, 66, 164, 76], key: 0, frames: rep({ t: 76, hd: 82, n: [-90, -90, 160], a: [-76, -78], pin: 'h', x: 4 }, { t: 89, hd: 89, n: [-90, -90, 160], a: [-88, -89], pin: 'h', x: 4 }, 900, 900, 400) },
+    },
+    row: {
+      name: 'Backpack row', group: 'posture', impact: 0,
+      variants: { none: { name: 'Backpack row', kit: 'bag' }, db: { name: 'Dumbbell row', kit: 'bell' }, gym: { name: 'Dumbbell row', kit: 'bell' } },
+      how: 'Hinge forward with a flat back. Pull the weight to your ribs, pause, and lower it slowly. A backpack full of books works.',
+      cues: ['Elbows go back, not out', 'Pause with the shoulder blades together', 'Back stays flat and still'],
+      miss: 'Jerking the weight up with the back.', why: 'Strong upper-back muscles, the part jumping never trains.',
+      fig: { v: V.stand, key: 0, kit: 'bag', frames: rep({ t: 62, hd: 56, n: [34, -18, 0], a: [-76, 20] }, { t: 62, hd: 56, n: [34, -18, 0], a: [2, 2] }, 1300, 700, 200) },
+      figs: { bell: { v: V.stand, key: 0, kit: 'bell', frames: rep({ t: 62, hd: 56, n: [34, -18, 0], a: [-76, 20] }, { t: 62, hd: 56, n: [34, -18, 0], a: [2, 2] }, 1300, 700, 200) } },
+    },
+    birddog: {
+      name: 'Bird dog', group: 'posture', impact: 0, sided: true,
+      how: 'On hands and knees. Reach one arm forward and the opposite leg back, hold for three seconds, then come back.',
+      cues: ['Hips level, like a table', 'Reach long, not high', 'Slow in, slow out'],
+      miss: 'Tipping the hips open to lift the leg.', why: 'Teaches the back to stay still while the arms and legs move, which is what a jump asks of it.',
+      fig: { v: [-78, 82, 156, 92], key: 1, frames: rep({ t: 76, hd: 72, n: [0, -90, 180], f: [0, -90, 180], a: [-14, 14], b: [-14, 14], pin: 'h', x: -10 }, { t: 76, hd: 76, n: [-88, -90, 100], f: [0, -90, 180], a: [-14, 14], b: [92, 92], pin: 'h', x: -10 }, 1100, 1100, 900) },
+    },
+
     /* ===== rhythm: footprints, one shoe length = 1 ===== */
     r_inout: {
       name: 'In, in, out, out', group: 'rhythm', impact: 1, how: 'Two feet in the box, two feet out, one box forward each time. Tape, chalk or a ladder all work.',
@@ -349,6 +435,33 @@
       name: 'Crossover start', group: 'rhythm', impact: 1, sided: true, how: 'From a ready stance, cross the far foot over and turn into a sprint. Three steps, then reset.',
       cues: ['Push off the near foot as you cross', 'Stay low through the turn', 'First step covers ground, not height'], miss: 'Taking a false step backward first.', why: 'The quickest way to chase someone who has gone past your shoulder.',
       feet: { tv: [-1.3, -2.5, 4.4, 4.4], view: [-1.6, -2.3, 8.6, 4.5], grid: 'M-1.1 1H1.7', labels: [[.3, 1.6, 'Ready stance'], [4.6, 1.6, 'Go']], steps: [['L', -.45, .1, -6, 0], ['R', 1.05, .1, 6, 0], ['L', 2.4, -.65, 58, 1], ['R', 4.1, -.1, 78, 2], ['L', 5.8, -.6, 86, 3]] },
+    },
+
+    /* ===== footwork on the spot: a shoe is about a foot long, so these are drawn at living room size ===== */
+    r_vee: {
+      name: 'V step', group: 'rhythm', impact: 1, how: 'Out, out, in, in. Step wide in front with one foot, then the other, and bring each one back. Swap the lead foot each set.',
+      cues: ['Say it: out, out, in, in', 'Balls of the feet, hips low', 'Let the arms run'], miss: 'Landing flat and heavy.', why: 'Quick feet under steady hips, on a space the size of a doormat.',
+      feet: { tv: [-2.6, -2.9, 5.2, 5.2], view: [-3.6, -3, 7.2, 5.4], grid: 'M-.5 1.1L-2.1 -2.5M.5 1.1L2.1 -2.5', steps: [['L', -1.6, -1.5, -14], ['R', 1.6, -1.5, 14], ['L', -.45, .9], ['R', .45, .9]] },
+    },
+    r_turn: {
+      name: 'Quarter-turn hops', group: 'rhythm', impact: 1, how: 'Small two-foot hops in the middle of the floor. Turn to face each wall in turn, then go back the other way.',
+      cues: ['Hips and feet turn together', 'Small and quiet', 'Land ready to go again'], miss: 'Winding up with the shoulders first.', why: 'Loose hips and quick feet for turning with someone.',
+      feet: { tv: [-3, -3, 6, 6], view: [-4.2, -3.1, 8.4, 6.2], grid: 'M0 -.7V.7M-.7 0H.7', labels: [], steps: [['L', -.45, -1.75, 0, 0], ['R', .45, -1.75, 0, 0], ['L', 1.75, -.45, 90, 1], ['R', 1.75, .45, 90, 1], ['L', .45, 1.75, 180, 2], ['R', -.45, 1.75, 180, 2], ['L', -1.75, .45, 270, 3], ['R', -1.75, -.45, 270, 3]] },
+    },
+    c_stick: {
+      name: 'One-step cut and stick', group: 'cut', impact: 2, sided: true, how: 'From a ready stance, take one hard step out at an angle and plant. Freeze for two seconds, then push back to the start.',
+      cues: ['Foot lands flat, outside your hip', 'Knee over the middle toes', 'Freeze before you push back'], miss: 'Letting the knee fall in as you plant.', why: 'A cut is one hard plant. This is that plant without the run-up.',
+      feet: { tv: [-1.6, -2.9, 5, 5], view: [-2.6, -2.9, 7.4, 5.4], grid: 'M1 .1L2.3 -.9', labels: [[-.05, 1.6, 'Ready'], [2.9, -2, 'Plant and hold']], steps: [['L', -.7, .4, -6, 0], ['R', .6, .4, 6, 0], ['R', 2.9, -1.1, 16, 1]] },
+    },
+    c_drop: {
+      name: 'Drop step and stick', group: 'cut', impact: 1, sided: true, how: 'From a ready stance, open one hip and step back at an angle, as if someone is going past you. Sink, hold for a second and come back.',
+      cues: ['Open the hip, never cross the feet', 'Stay low through the turn', 'Eyes stay up'], miss: 'Standing up as you turn.', why: 'The first move when someone drives at you or runs deep.',
+      feet: { tv: [-1.7, -1.9, 5.2, 5.2], view: [-2.8, -1.9, 7.6, 5.6], grid: 'M1 .1L2.4 1.5', labels: [[-.05, -1.1, 'Ready'], [3, 3.1, 'Sink and hold']], steps: [['L', -.7, 0, -6, 0], ['R', .6, 0, 6, 0], ['R', 2.8, 1.9, 118, 1], ['L', 1, 1.7, 100, 2]] },
+    },
+    c_slide: {
+      name: 'Short slide and stop', group: 'cut', impact: 1, sided: true, how: 'Stay low, slide two quick steps to one side, stop dead, then slide back.',
+      cues: ['Hips low and level', 'Never click your heels', 'Stop on a flat foot'], miss: 'Bobbing up between steps.', why: 'Guarding, marking and jockeying, in the floor you have.',
+      feet: { tv: [-1.8, -2.6, 5.2, 5.2], view: [-2, -2.2, 7.6, 4.6], grid: 'M-1.6 1H5.2', labels: [[-.5, 1.8, 'Ready'], [3.4, 1.8, 'Stop']], steps: [['L', -1.2, 0, 0, 0], ['R', .2, 0, 0, 0], ['R', 2, -.35, 0, 1], ['L', .8, -.35, 0, 2], ['R', 4, 0, 0, 3], ['L', 2.8, 0, 0, 4]] },
     },
 
     /* ===== cuts and stops ===== */
@@ -523,9 +636,17 @@
       fig: null,
       // [what, how much, skip it when this is sore ('all' for any soreness), what to do instead]
       steps: [['Easy jog or skips', '2 min', '', 'Easy walk or spin'], ['Knee-to-wall rocks', '10 each side', 'ankle'], ['Leg swings, front and side', '10 each way', 'hip'], ['Squat, then reach overhead', '8'], ['Lunge with a turn', '5 each side', 'knee'], ['Shuffle and backpedal', '2 trips each'], ['Three jumps: 60%, 75%, 90%', '3', 'all']],
+      // Indoors: the same idea without the running. The last column stands in when it has to be quiet, and '' drops the row.
+      room: [['March, then jog on the spot', '2 min', '', 'March on the spot', 'March on the spot'], ['Knee-to-wall rocks', '10 each side', 'ankle'], ['Leg swings, one hand on a wall', '10 each way', 'hip'], ['Squat, then reach overhead', '8'], ['Lunge with a turn', '5 each side', 'knee'], ['Two side steps each way, low hips', '10'], ['Low hops, then three jumps that build up', '10 and 3', 'all', '', '']],
     },
   };
+  // Everything that can be done on about 6 by 6 feet (2 by 2 m) of floor, and what it asks of the ceiling and the neighbours.
+  const ROOM = {
+    up: ['cmj'], head: ['psj', 'hipjump', 'twice', 'stepj', 'loadj'], hop: ['snap', 'pogo', 'line', 'slpogo', 'skater', 'r_inout', 'r_vee', 'r_turn'],
+    still: ['toes', 'c_stick', 'c_drop', 'c_slide', 'react', 'squat', 'split', 'rfess', 'slsq', 'hinge', 'bridge', 'nordic', 'slide', 'calf', 'soleus', 'tib', 'iso', 'calfiso', 'cope', 'sidepl', 'deadbug', 'ankle', 'mob', 'breath', 'easy', 'chintuck', 'angel', 'bow', 'door', 'cobra', 'row', 'birddog'],
+  };
   EX.warm.fig = EX.skip.fig;
+  for (const [need, ids] of Object.entries(ROOM)) for (const id of ids) EX[id].room = need;
   for (const [id, e] of Object.entries(EX)) { e.id = id; e.contacts = e.contacts || 0; e.impact = e.impact || 0; }
 
   // The version of a lift that fits the kit someone has.
@@ -537,7 +658,7 @@
 
   const GROUPS = {
     rhythm: 'Rhythm', cut: 'Stops and cuts', sport: 'Sport footwork', react: 'Reaction', land: 'Landing', spring: 'Spring', power: 'Power', approach: 'Run-up',
-    legs: 'Leg strength', back: 'Hips and hamstrings', calf: 'Calves and shins', core: 'Core', hold: 'Tendon holds', mob: 'Mobility', rec: 'Recovery', warm: 'Warm-up',
+    legs: 'Leg strength', back: 'Hips and hamstrings', calf: 'Calves and shins', core: 'Core', hold: 'Tendon holds', posture: 'Posture', mob: 'Mobility', rec: 'Recovery', warm: 'Warm-up',
   };
 
   /* ---------- reaction calls: what the screen shows and says ---------- */
@@ -583,8 +704,13 @@
     },
     ankle: {
       name: 'Knee to wall', unit: 'small', sided: true, trials: 1, pic: 'ankle', better: 'up', area: 'Footwork',
-      blurb: 'How far your ankles bend. Stiff ankles cost you height and balance.',
+      label: 'Big toe to wall', blurb: 'How far your ankles bend. Stiff ankles cost you height and balance.',
       how: ['Face a wall in socks. Touch the wall with your knee while the heel stays flat.', 'Slide the foot back until you can only just touch it.', 'Measure from your big toe to the wall. Do both sides.'],
+    },
+    ear: {
+      name: 'Ear to wall', unit: 'small', trials: 3, pic: 'chintuck', better: 'down', area: 'Posture',
+      label: 'Ear to wall', blurb: 'How far your head sits in front of your back. Smaller is taller.',
+      how: ['Stand tall, heels, hips and upper back on a wall. Look straight ahead with your chin level.', 'Hold a ruler flat out from the wall beside your ear. Pinch it at the small flap in front of the ear hole.', 'Read it and do three. Stand the way you naturally stand tall, without forcing the chin back.'],
     },
     hrr: {
       name: 'Heart rate recovery', unit: 'bpm', trials: 1, pic: 'easy', better: 'up', area: 'Health',
@@ -610,6 +736,10 @@
     ['Warming up', 'The FIFA 11+ warm-up cut soccer injuries by about 30%.', 'Sadigursky 2017', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5704377'],
     ['Run-up jumps', 'NBA combine guards who were drafted jumped 76.5 cm standing and 91.9 cm with a run-up.', 'NBA combine 2000 to 2018', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6820507/'],
     ['Ankle range', 'Healthy young adults averaged about 10 cm on the knee-to-wall test.', 'Small study, 20 people', 'https://pubmed.ncbi.nlm.nih.gov/28108266/'],
+    ['Posture can change', 'Exercise programs moved forward heads, rounded shoulders and rounded upper backs toward upright. Programs in the review ran as long as an hour, three to five days a week, so expect slower change from short sessions.', 'Review, 2024', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10832142'],
+    ['No perfect posture', 'There is no single correct posture, and little proof that sitting or standing a certain way prevents back pain.', 'Slater 2019', 'https://pubmed.ncbi.nlm.nih.gov/31366294/'],
+    ['Hips, trunk and jumping', 'Eight weeks of hip and stomach strength, twice a week, came with a more level pelvis and higher jumps. It was a small study of 19 people.', 'J Sports Med Phys Fitness 2023', 'https://dx.doi.org/10.23736/s0022-4707.23.15171-1'],
+    ['Ear to wall', 'In 63 healthy adults aged 18 to 34, the same tester got close to the same number each time.', 'Shipe 2013', 'https://informahealthcare.com/doi/full/10.3109/09593985.2012.727528'],
   ];
 
   return { SPORTS, EX, pick, GROUPS, CALLS, TESTS, SOURCES };

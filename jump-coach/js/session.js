@@ -44,7 +44,8 @@
 
   /* ---------- the player ---------- */
   const lastLift = (log, id) => { for (let i = log.length - 1; i >= 0; i--) { const x = (log[i].items || []).find(y => y.id === id && y.kg); if (x) return { ...x, date: log[i].date }; } return null; };
-  const warmSteps = s => s.recovery ? [] : EX.warm.steps.filter(x => !s.sore || !x[2] || (x[2] !== 'all' && x[2] !== s.sore)).map(x => s.sore && x[3] ? [x[3], x[1]] : x);
+  const warmSteps = s => s.recovery || s.posture ? [] : (s.room ? EX.warm.room : EX.warm.steps).filter(x => !s.sore || !x[2] || (x[2] !== 'all' && x[2] !== s.sore)).filter(x => !(s.room && s.room.mode === 'quiet' && x[4] === '')).map(x => s.sore && x[3] ? [x[3], x[1]] : s.room && s.room.mode === 'quiet' && x[4] ? [x[4], x[1]] : x);
+  const titleOf = s => s.name + (s.room ? ', at home' : '');
   const EFFORT = ['', 'Nothing', 'Very easy', 'Easy', 'Comfortable', 'Moderate', 'Working', 'Hard', 'Very hard', 'Nearly all out', 'Everything I had'];
   const fresh = s => ({ s, day: E.iso(), at: Date.now(), i: -1, done: {}, kg: {}, warm: [], rpe: null, mins: null, pain: null, note: '' });
 
@@ -62,14 +63,14 @@
     const mins = d.mins ?? E.clamp(Math.round((Date.now() - d.at) / 60000), 5, 150);
     const finish = () => {
       const did = items.map((x, i) => ({ id: x.id, sets: d.done[i] || 0, ...(x.reps ? { reps: x.reps } : {}), ...(d.kg[i] ? { kg: d.kg[i] } : {}) })).filter(x => x.sets);
-      J.store.saveLog({ kind: 'train', date: d.day, key: d.s.recovery ? null : d.s.key || null, title: d.s.name, rpe: d.rpe, mins, pain: d.pain ?? 0, note: d.note.trim(), contacts: P.contactsOf(items.map((x, i) => ({ ...x, sets: d.done[i] || 0 }))), items: did });
+      J.store.saveLog({ kind: 'train', date: d.day, key: d.s.recovery ? null : d.s.key || null, title: titleOf(d.s), rpe: d.rpe, mins, pain: d.pain ?? 0, note: d.note.trim(), contacts: P.contactsOf(items.map((x, i) => ({ ...x, sets: d.done[i] || 0 }))), items: did });
       J.draft.set('session', null); J.toast(`Saved. ${many(did.length, 'exercise')}, ${mins} minutes.`); onClose();
     };
     const bar = html`<div class="bar" role="img" aria-label=${d.i < 0 ? 'Warm-up' : d.i < n ? `Exercise ${d.i + 1} of ${n}` : 'Finishing up'}>${[-1, ...items.map((_, i) => i)].map(i => html`<i class=${i < d.i ? 'full' : i === d.i ? 'now' : ''}></i>`)}</div>`;
 
-    if (d.i < 0) { const W = EX.warm, steps = warmSteps(d.s); return html`<${Sheet} title=${d.s.name} full onClose=${onClose} sticky foot=${html`<${Mute} /><button class="btn main" onClick=${() => go(0)}>${steps.length ? 'Warm, let’s go' : 'Start'}</button>`}>${bar}
+    if (d.i < 0) { const W = d.s.room ? { ...EX.warm, fig: EX.easy.fig, how: 'March on the spot, then get gradually quicker.' } : EX.warm, steps = warmSteps(d.s); return html`<${Sheet} title=${d.s.name} full onClose=${onClose} sticky foot=${html`<${Mute} /><button class="btn main" onClick=${() => go(0)}>${steps.length ? 'Warm, let’s go' : 'Start'}</button>`}>${bar}
       ${(d.s.changes || []).map(c => html`<p class="changed"><${Icon} n="edit" size=${20} />${c}</p>`)}
-      ${steps.length > 0 ? html`<div class="play-top"><${Pic} ex=${W} play=${true} /><div><h3 class="ex-name">Warm-up</h3><p class="rx">${d.s.warm || 7} minutes, easy to quick</p></div></div><ul class="warm">${steps.map(([t, dose], i) => html`<li><label><input type="checkbox" checked=${d.warm.includes(i)} onChange=${() => up({ warm: d.warm.includes(i) ? d.warm.filter(x => x !== i) : [...d.warm, i] })} /><span>${t}</span><b>${dose}</b></label></li>`)}</ul>` : html`<ul class="list plain">${items.map(x => html`<li><${Thumb} ex=${pick(x.id, x.eq)} /><div><b>${pick(x.id, x.eq).name}</b><span>${P.rx(x)}</span></div></li>`)}</ul>`}
+      ${steps.length > 0 ? html`<div class="play-top"><${Pic} ex=${W} play=${true} /><div><h3 class="ex-name">Warm-up</h3><p class="rx">${d.s.warm || 7} minutes, easy to quick</p>${d.s.room && html`<p class="changed"><${Icon} n="warn" size=${20} />Clear the floor, no loose rug, and shoes or bare feet.</p>`}</div></div><ul class="warm">${steps.map(([t, dose], i) => html`<li><label><input type="checkbox" checked=${d.warm.includes(i)} onChange=${() => up({ warm: d.warm.includes(i) ? d.warm.filter(x => x !== i) : [...d.warm, i] })} /><span>${t}</span><b>${dose}</b></label></li>`)}</ul>` : html`<ul class="list plain">${items.map(x => html`<li><${Thumb} ex=${pick(x.id, x.eq)} /><div><b>${pick(x.id, x.eq).name}</b><span>${P.rx(x)}</span></div></li>`)}</ul>`}
       <${Silent} />
     </${Sheet}>`; }
 
@@ -107,9 +108,11 @@
     const items = limit ? s.items.slice(0, limit) : s.items;
     return html`<ol class="list">${items.map((x, i) => { const e = pick(x.id, x.eq); return html`<li key=${x.id + i}><button onClick=${() => J.open('drill', { id: x.id, eq: x.eq, back: J.sheet() })}><${Thumb} ex=${e} /><div><b>${e.name}</b><span>${P.rx(x)}</span>${x.note && html`<small>${x.note}</small>`}</div><${Icon} n="next" size=${20} /></button></li>`; })}</ol>`;
   }
-  function Preview({ s, onClose }) {
+  // `meta` is a planned session, worked out here so it follows the living room switch. `s` is one that is already settled.
+  function Preview({ s: given, meta, now, onClose }) {
+    const D = J.views.usePlan(), s = meta ? (now ? D.make : D.plain)(meta) : given;
     return html`<${Sheet} title=${s.name} wide onClose=${onClose} foot=${html`<span class="foot">${s.mins} minutes${s.contacts ? `, ${s.contacts} landings` : ''}</span><button class="btn main" onClick=${() => J.start(s)}>Start</button>`}>
-      ${s.date && html`<p class="lead">${J.ui.nameDay(s.date, E.iso())}, week ${s.week}</p>`}${(s.changes || []).map(c => html`<p class="changed"><${Icon} n="edit" size=${20} />${c}</p>`)}<${SessionList} s=${s} /></${Sheet}>`;
+      ${s.date && html`<p class="lead">${J.ui.nameDay(s.date, E.iso())}, week ${s.week}</p>`}${meta && html`<${J.indoors.Where} p=${D.p} />`}${(s.changes || []).map(c => html`<p class="changed"><${Icon} n="edit" size=${20} />${c}</p>`)}<${SessionList} s=${s} /></${Sheet}>`;
   }
 
   /* ---------- one drill on its own ---------- */

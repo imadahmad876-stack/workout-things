@@ -117,6 +117,7 @@
       case 'broad': return { pct: 2.5 };
       case 'rsi': return { pct: 7 };
       case 'ankle': return { abs: 0.6 };
+      case 'ear': return { abs: 0.7 }; // a cautious guess for measuring yourself with a ruler; nobody has published one
       case 'hrr': return { abs: 4 };
       default: return { pct: 4 };
     }
@@ -225,7 +226,7 @@
   }
 
   /* ---------- test records ---------- */
-  const LOWER_IS_BETTER = { shuttle: true };
+  const LOWER_IS_BETTER = { shuttle: true, ear: true };
   const isSided = id => id === 'hop' || id === 'ankle';
   function score(t) { // one number per test day, plus sides where it has them
     const avg = mean(t.trials || []);

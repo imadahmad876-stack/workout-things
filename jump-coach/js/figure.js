@@ -105,6 +105,7 @@
       ${!front && html`<path class="fig-gap" d=${chain(q.shN, q.en, q.wn)} stroke-width="9.6" />`}
       <path class="fig" d=${chain(q.shN, q.en, q.wn)} stroke-width="6.6" />
       ${kit === 'bell' && html`<rect class="kit" x=${q.wn[0] - 7.5} y=${-q.wn[1] - 4} width="15" height="8" rx="3" />`}
+      ${kit === 'bag' && html`<rect class="kit" x=${q.wn[0] - 8} y=${-q.wn[1]} width="16" height="19" rx="5" />`}
       ${kit === 'plate' && html`<circle class="kit" cx=${q.wn[0]} cy=${-q.wn[1]} r="10.5" />`}
     </g>`;
   }

@@ -29,6 +29,8 @@
       const full0 = P.session(profile, s, null); log[id()] = { kind: 'train', date: s.date, key: s.key, title: s.name, rpe: s.type === 'B' ? 6 : 7, mins: full0.mins + Math.round(wob(6)), contacts: full0.contacts, pain: rnd() > 0.8 ? 2 : 0, items: [], at: n };
     }
     for (let i = 1; i < 58; i++) { const date = E.addDays(start, i); if (E.dow(date) === gameDay && rnd() > 0.15) log[id()] = { kind: 'play', what: 'game', sport: ['bball', 'ult', 'afb'][i % 3], date, rpe: 8, mins: 60 + Math.round(wob(20)), pain: 0, at: n }; }
+    for (let i = 0; i < 24; i++) { const date = E.addDays(start, 1 + Math.floor(i * 2.4)); if (date < today) log[id()] = { kind: 'train', date, key: 'posture', title: i % 2 ? 'Posture: hold it' : 'Posture: open up', rpe: 3, mins: 11, contacts: 0, pain: 0, items: [], at: n }; }
+    [[1, 14.2], [29, 13.1], [57, 11.9]].forEach(([d, v]) => { tests[id()] = { test: 'ear', date: E.addDays(start, d), trials: [v, r1(v + 0.3), r1(v - 0.2)], at: n }; });
     return { profile, log, tests, health: months };
   };
 });

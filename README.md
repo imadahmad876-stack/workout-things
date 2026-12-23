@@ -16,6 +16,11 @@ The app can bring in sleep, resting heart rate, HRV, steps, weight, calories fro
 - Numbers you type yourself are kept over ones from the watch.
 - Intervals.icu has no field for the calories burned over a whole day, so that number stays in Garmin Connect.
 
+### Living room and posture
+
+- **Living room:** on the Today screen, set "Where are you training?" to Living room. The day's session is rebuilt for about 6 by 6 feet (2 by 2 m) of floor and still counts in the plan. Ceiling height, height and jump decide which jumps are safe indoors, and a quiet setting takes out everything that thuds.
+- **Posture:** two short routines that take turns, about three a week on any day. They never replace a planned session. Ear to wall is the measurement that goes with them. This is exercise, not treatment for pain.
+
 ### What is in here
 
 | Folder | What it holds |
