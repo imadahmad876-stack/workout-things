@@ -34,5 +34,6 @@ const S = {
   bosskill: [0.3, () => { hiss(500, 0.9, 0.9, 'lowpass'); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.28, 0.14, 'square', 0.15 + i * 0.1)); }],
   over: [0.5, () => [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.97, 0.32, 0.18, 'triangle', i * 0.2))],
 };
-Object.assign(S, { slam: S.rock, crash: S.rock });
+S.medal = [0.2, () => [659, 784, 988, 1319].forEach((f, i) => tone(f, f, 0.3, 0.12, 'triangle', i * 0.09))];
+Object.assign(S, { chance: S.unlock, slam: S.rock, crash: S.rock });
 export const play = k => { const s = S[k]; if (s && ready(k, s[0])) s[1](); };

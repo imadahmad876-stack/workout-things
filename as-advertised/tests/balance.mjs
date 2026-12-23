@@ -2,16 +2,19 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import assert from 'node:assert';
 import { Sim, LANES, TUNE } from '../js/sim.js';
+import { start } from '../js/milestones.js';
 import { Bot } from '../js/bot.js';
 Object.assign(TUNE, JSON.parse(process.env.TUNE || '{}')); // try numbers without editing: TUNE='{"grow":2}' node ...
 const still = x => () => ({ aim: () => x });
 const who = { 'troop lane only': still(LANES.troops), 'enemy lane only': still(LANES.enemy), 'power lane only': still(LANES.power),
-  'slow player': () => new Bot(0.9, 0.35), 'average player': () => new Bot(0.5, 0.15), 'sharp player': () => new Bot(0.15) };
+  'slow player': () => new Bot(0.9, 0.35), 'average player': () => new Bot(0.5, 0.15), 'sharp player': () => new Bot(0.15),
+  'average, early kit': () => new Bot(0.5, 0.15), 'average, best kit': () => new Bot(0.5, 0.15) };
+const kits = { 'average, early kit': ['boss1'], 'average, best kit': ['stage10', 'kills2', 'clean'] };
 const RUNS = 12, MAX_STAGE = 12, mid = a => a.sort((p, q) => p - q)[a.length >> 1];
 if (!isMainThread) {
   const runs = [], marks = {};
   for (let seed = 1; seed <= RUNS; seed++) {
-    const s = new Sim({}, seed * 7919), b = who[workerData]();
+    const s = new Sim(start(kits[workerData] || []), seed * 7919), b = who[workerData]();
     while (!s.over && s.stage < MAX_STAGE && s.time < 900) {
       for (const e of s.step(1 / 40, b.aim(s, 1 / 40))) if (e.type === 'stage') (marks[e.stage] ??= []).push([s.troops, s.dps]);
       assert(Number.isFinite(s.x + s.troops + s.dps) && s.troops >= 0);
@@ -25,5 +28,6 @@ if (!isMainThread) {
   await Promise.all(Object.keys(who).map(n => new Promise((ok, no) => new Worker(new URL(import.meta.url), { workerData: n }).on('message', m => { result[n] = m.stage; console.log(m.line); ok(); }).on('error', no))));
   for (const lazy of ['troop lane only', 'enemy lane only', 'power lane only']) assert(result[lazy] < result['average player'], `${lazy} should do worse than moving around`);
   assert(result['sharp player'] >= result['slow player'], 'skill should pay');
+  assert(result['average, best kit'] >= result['average player'], 'bonuses should help');
   console.log('Balance holds.');
 }

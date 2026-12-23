@@ -130,6 +130,7 @@ export class View {
       case 'unlock': this.burst(e.x, 1, e.z, '#cf9150', 26, 6); this.burst(e.x, 1.5, e.z, POWER_LOOK[e.power], 16, 6); this.shake = Math.max(this.shake, 0.25); if (e.power === 'strike') { this.flash = 0.7; this.shake = 0.8; for (let i = 0; i < 12; i++) this.booms.push({ x: (Math.random() - 0.5) * 3, z: -3 - i * 3.2, r: 2.2, t: -i * 0.03 }); } break;
       case 'rock': case 'slam': case 'crash': this.shake = 0.5; this.burst(e.x, 0.3, e.z, '#a79a90', 18, 5); break;
       case 'bosskill': this.shake = 1; this.flash = 0.5; this.burst(e.x, 1.6, e.z, LOOKS[(s.stage + 1) % 3][0], 70, 9); this.booms.push({ x: e.x, z: e.z, r: 4, t: 0 }); break;
+      case 'chance': this.flash = 0.6; this.say('+15', s.x, 1.8, -1, '#6dff9d', 1.6); this.burst(s.x, 1, 0, '#6dff9d', 30, 7); break;
       case 'zap': this.zaps.push({ x: e.x, z: e.z, t: 0.09 }); break;
       case 'stage': this.theme(e.stage); break;
     }

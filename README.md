@@ -49,12 +49,15 @@ The three-lane army game from the mobile ads, as an actual game. It has no ads, 
 - **Middle lane:** enemies, with a boss at the end of every stage. Whatever reaches your line runs at your squad.
 - **Right lane:** shoot a crate down to 0 to unlock what is on top of it.
 
+Milestones carry over between games. Each unlocks a starting bonus, and you choose which to bring: one at first, two after 4 milestones, three after 8.
+
 | File | What it holds |
 | --- | --- |
+| `js/milestones.js` | The milestones and their bonuses. Progress is saved by id, so keep the ids. |
 | `js/sim.js` | All the rules and numbers, with no drawing. |
 | `js/view.js` | The 3D world and the labels. |
 | `js/main.js` | Touch controls, menus, checkpoints. |
 | `js/bot.js` | The player behind the title screen, also used to test the balance. |
-| `tests/balance.mjs` | Bots play full runs. Run `node as-advertised/tests/balance.mjs` after changing numbers. |
+| `tests/balance.mjs` | Bots play full runs. `tests/milestones.test.mjs` checks milestones. Run `node as-advertised/tests/balance.mjs` after changing numbers. |
 
 There is no build step. If you add a file, list it in `sw.js` so it works offline.

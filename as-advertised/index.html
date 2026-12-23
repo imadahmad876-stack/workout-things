@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>As Advertised</title>
-<meta name="claude:search" content="A three-lane army shooter for phones, like the crowd-runner games in mobile ads. Drag a squad of blue soldiers between lanes: walk through +1 and +5 gates to grow, shoot down red hordes and bosses, and break numbered crates to unlock weapons and power-ups. Bright 3D toy look.">
+<meta name="claude:search" content="A three-lane army shooter for phones, like the crowd-runner games in mobile ads. Drag a squad of blue soldiers between lanes: walk through +1 and +5 gates to grow, shoot down red hordes and bosses, and break numbered crates to unlock weapons and power-ups. Milestones unlock starting bonuses. Bright 3D toy look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="description" content="The three-lane army game from the ads, as an actual game.">
 <meta name="robots" content="noindex">
@@ -25,6 +25,7 @@
 
 <div id="hud" hidden>
   <div class="top"><div class="who"><b id="stage">Stage 1</b><div id="bar"><i id="fill"></i></div></div><div class="pts"><b id="score">0</b><span id="gun">Rifle</span></div><button id="stop" aria-label="Pause"><i></i><i></i></button></div>
+  <div id="medal" role="status" hidden><b id="medalName"></b><span id="medalBonus"></span></div>
   <div id="note" role="status" hidden></div>
   <p id="hint" hidden>Drag left and right to switch lanes</p>
 </div>
@@ -35,12 +36,15 @@
     <p>The game from the ads, for real this time.</p>
     <button id="again" class="big" hidden>Continue</button>
     <button id="go" class="big">New game</button>
+    <p id="kit" hidden></p>
+    <button id="open">Milestones</button>
     <div class="row"><span id="best"></span><button class="sound">Sound on</button></div>
   </div>
 </main>
 
 <section id="pause" class="sheet" hidden aria-label="Paused"><div class="card"><h2>Paused</h2><button id="resume" class="big">Keep going</button><div class="row"><button class="sound">Sound on</button><button id="quit">Quit to title</button></div></div></section>
-<section id="end" class="sheet" hidden aria-label="Game over"><div class="card"><h2>Squad down</h2><p id="endStage"></p><p id="record">New best score</p><dl id="facts"></dl><button id="retry" class="big">Try again</button><div class="row"><button id="fresh">Start from stage 1</button><button id="leave">Title screen</button></div></div></section>
+<section id="end" class="sheet" hidden aria-label="Game over"><div class="card"><h2>Squad down</h2><p id="endStage"></p><p id="record">New best score</p><p id="earned"></p><dl id="facts"></dl><div id="next"><p>Next: <span id="nextName"></span></p><div class="meter"><i id="nextFill"></i></div><small id="nextCount"></small></div><button id="retry" class="big">Try again</button><div class="row"><button id="fresh">Start from stage 1</button><button id="leave">Title screen</button></div></div></section>
+<section id="goals" hidden aria-label="Milestones"><header><h2>Milestones</h2><button id="back">Done</button></header><p>Reach a milestone to unlock its bonus. The ones you bring apply when you start a new game. <span id="slots"></span></p><ul id="list"></ul></section>
 <section id="nogl" class="sheet" hidden><div class="card"><h2>Can't draw the game</h2><p>This browser has 3D graphics (WebGL) turned off. Try Safari or Chrome.</p></div></section>
 <script type="module" src="js/main.js"></script>
 </body>

@@ -44,10 +44,10 @@ export function slot(i, n) {
 export class Sim {
   constructor(start = {}, seed = (Math.random() * 2 ** 31) | 0) {
     this.seed = seed;
-    Object.assign(this, { stage: 1, troops: 5, weapon: 0, damage: 1, rate: 1, drones: 0, score: 0, kills: 0 }, start);
+    Object.assign(this, { stage: 1, troops: 5, weapon: 0, damage: 1, rate: 1, drones: 0, score: 0, kills: 0, shield: 0, chance: 0, firstGate: 0 }, start);
     this.x = 0; this.time = 0; this.over = false; this.events = [];
     this.enemies = []; this.bullets = []; this.gates = []; this.crates = []; this.rocks = [];
-    this.shield = 0; this.freeze = 0; this.boss = null; this.bag = []; this.id = 0;
+    this.freeze = 0; this.boss = null; this.bag = []; this.id = 0;
     this.shot = 0; this.turn = 0; this.droneT = 0; this.peak = this.troops;
     this.firstCrate = this.stage === 1;
     this.begin();
@@ -60,7 +60,7 @@ export class Sim {
     this.emit('stage', { stage: this.stage });
   }
   // What a player keeps when they retry this stage.
-  save() { const { stage, troops, weapon, damage, rate, drones, score, kills } = this; return { stage, troops, weapon, damage, rate, drones, score, kills }; }
+  save() { const { stage, troops, weapon, damage, rate, drones, score, kills, chance } = this; return { stage, troops, weapon, damage, rate, drones, score, kills, chance }; }
   get hard() { return this.stage - 1 + Math.min(1, this.t / TUNE.stage) * (this.stage === 1 ? 0.55 : 0.8); }
   get scale() { return toughness(this.hard); }
   get dps() { const w = WEAPONS[this.weapon]; return this.troops * w.dmg * w.rate * (w.pellets || 1) * this.damage * this.rate; }
@@ -80,6 +80,7 @@ export class Sim {
     const s = this.stage, k = 1 + (s - 1) * 0.5, roll = this.rnd(); this.gateNo++;
     let v = roll < 0.36 ? k : roll < 0.68 ? 5 * k : roll < 0.75 ? 10 * k : -8 * k;
     if (s === 1 && this.gateNo < 5) v = [0, 1, 5, 1, -4][this.gateNo];
+    if (this.firstGate) { v = this.firstGate; this.firstGate = 0; }
     v = Math.round(v);
     this.gates.push({ id: ++this.id, z: s === 1 && this.gateNo === 1 ? -34 : FAR, value: v, start: v, charge: 0, need: TUNE.gate * this.scale, cap: Math.round(v + 1 + 3 * k), flash: 0 });
     this.nextGate = 6 + this.rnd() * 2;
@@ -109,6 +110,10 @@ export class Sim {
     if (held) this.emit('block', { x, z });
     if (!n) return;
     this.troops -= n; this.emit('lost', { n, x, z });
+    if (this.troops <= 0 && this.chance) {
+      this.chance = 0; this.troops = 15; this.shield = 10; this.emit('chance');
+      for (const e of this.enemies) if (!e.boss && !e.dead && e.z > -14) this.hurt(e, e.hp + 1); // room to breathe
+    }
     if (this.troops <= 0) { this.over = true; this.emit('over'); }
   }
   hurt(e, d) {
@@ -128,7 +133,7 @@ export class Sim {
     const gift = 5 + this.stage * 3; this.join(gift, b.x, b.z);
     this.stage++; this.begin();
   }
-  join(n, x, z) { this.troops += n; this.peak = Math.max(this.peak, this.troops); this.emit('gain', { n, x, z }); }
+  join(n, x, z, more) { this.troops += n; this.peak = Math.max(this.peak, this.troops); this.emit('gain', { n, x, z, ...more }); }
   unlock(p, z) {
     let label = POWERS[p].name;
     if (p === 'weapon') {
@@ -220,7 +225,7 @@ export class Sim {
       g.z += 5.4 * dt; g.flash = Math.max(0, g.flash - dt * 8);
       if (!g.used && g.z > -0.3) {
         g.used = true;
-        if (Math.abs(this.x - LANES.troops) < 1.55) { g.taken = true; if (g.value > 0) this.join(g.value, LANES.troops, 0); else this.lose(-g.value, LANES.troops, 0); }
+        if (Math.abs(this.x - LANES.troops) < 1.55) { g.taken = true; if (g.value > 0) this.join(g.value, LANES.troops, 0, { gate: true, turned: g.start < 0 }); else this.lose(-g.value, LANES.troops, 0); }
       }
       if (g.taken || g.z > 9) g.dead = true;
     }
