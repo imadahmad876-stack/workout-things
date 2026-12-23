@@ -13,17 +13,20 @@ const goals = new Tracker(kept); keep();
 
 let view; try { view = new View($('world'), $('flat')); } catch (e) { console.error(e); $('home').hidden = true; $('nogl').hidden = false; throw e; }
 let mode = 'home', sim, bot = new Bot(0.35), goal = 0, names = 0, note = 0, endWait = 0, earned = [], medals = [], medalT = 0;
+let peeked = false;
+// Shows a legend at work, so there is something to aim for.
+function peek(id) { peeked = true; sim = new Sim({ stage: 6, troops: 160, weapon: 3, damage: 1.5, legend: id }); sim.t = 22; sim.holeT = 6; sim.nextWave = 0; bot = new Bot(0.35); view.reset(); view.theme(6); $('peekName').textContent = byId[id].short; $('peekGoal').textContent = byId[id].goal; show('peek'); }
 const demo = () => { sim = new Sim({ troops: 24, weapon: 1, stage: 1 + Math.floor(Math.random() * 3) }); sim.t = 14; bot = new Bot(0.35); view.reset(); view.theme(sim.stage); sim.events = []; };
 
 function show(m) {
-  mode = m; for (const id of ['home', 'pause', 'end', 'goals']) $(id).hidden = id !== m; $('hud').hidden = m === 'home' || m === 'goals'; $('stop').hidden = m !== 'play';
+  mode = m; for (const id of ['home', 'pause', 'end', 'goals', 'peek']) $(id).hidden = id !== m; $('hud').hidden = m === 'home' || m === 'goals' || m === 'peek'; $('stop').hidden = m !== 'play';
   if (m === 'home') { demo(); $('best').textContent = kept.best ? `Best: stage ${kept.best}, ${kept.score.toLocaleString()} points` : ''; $('again').hidden = !(kept.point?.stage > 1); if (kept.point) $('again').textContent = `Continue from stage ${kept.point.stage}`; }
-  if (m === 'home') { $('open').textContent = `Milestones ${kept.done.length}/${MILESTONES.length}`; $('kit').hidden = !kept.kit.length; $('kit').textContent = 'New game starts with: ' + kept.kit.map(id => byId[id].short).join(', '); }
-  if (m === 'goals') { list(); $('list').scrollTop = 0; }
-  const first = { goals: 'back', home: $('again').hidden ? 'go' : 'again', pause: 'resume', end: 'retry' }[m]; if (first) $(first).focus({ preventScroll: true });
+  if (m === 'home') { $('open').textContent = `Milestones ${kept.done.length}/${MILESTONES.length}`; $('kit').hidden = !goals.all.length; $('kit').textContent = 'New game starts with: ' + goals.all.map(id => byId[id].short).join(', '); }
+  if (m === 'goals') { list(); if (!peeked) $('list').scrollTop = 0; peeked = false; }
+  const first = { goals: 'back', peek: 'peekBack', home: $('again').hidden ? 'go' : 'again', pause: 'resume', end: 'retry' }[m]; if (first) $(first).focus({ preventScroll: true });
 }
 function run(from) {
-  wake(); sim = new Sim(from || startWith(kept.kit)); goals.begin(sim); earned = []; medals = []; medalT = 0; $('medal').hidden = true; goal = 0; view.reset(); view.theme(sim.stage); names = sim.stage === 1 ? 7 : 0; held = null; keys.clear(); show('play');
+  wake(); sim = new Sim(from || startWith(goals.all)); goals.begin(sim); earned = []; medals = []; medalT = 0; $('medal').hidden = true; goal = 0; view.reset(); view.theme(sim.stage); names = sim.stage === 1 ? 7 : 0; held = null; keys.clear(); show('play');
   if (!kept.played) { $('hint').hidden = false; kept.played = true; keep(); }
   say(`Stage ${sim.stage}`, 'Clear the road'); sim.events = [];
 }
@@ -34,16 +37,18 @@ const POWER_NOTE = { weapon: 'Weapon unlocked', damage: 'Every shot hits harder'
 function list() {
   const open = slots(kept.done), left = SLOTS[open];
   $('slots').textContent = `${kept.kit.length} of ${open} bonus ${open === 1 ? 'slot' : 'slots'} used.` + (left ? ` Next slot at ${left} milestones.` : '');
-  $('list').innerHTML = MILESTONES.map(m => {
-    const done = kept.done.includes(m.id), on = kept.kit.includes(m.id), have = Math.min(m.need, kept.stats[m.stat]);
-    return `<li class="${done ? 'done' : ''}"><h3>${m.name}</h3><p>${m.goal}</p>${done ? '' : `<div class="meter"><i style="width:${have / m.need * 100}%"></i></div><small>${have.toLocaleString()} of ${m.need.toLocaleString()}</small>`}<p class="bonus">${m.bonus}</p>${done ? `<button id="kit-${m.id}" data-id="${m.id}" aria-pressed="${on}">${on ? 'Bringing it' : 'Bring it'}</button>` : ''}</li>`;
+  $('list').innerHTML = MILESTONES.map((m, i) => {
+    const done = kept.done.includes(m.id), on = goals.all.includes(m.id), have = Math.min(m.need, kept.stats[m.stat]);
+    const title = m.legend && !MILESTONES[i - 1].legend ? '<li class="title"><h3>Legends</h3><p>Hard to earn, and each one changes how the game plays. They have a slot of their own, one at a time.</p></li>' : '';
+    return title + `<li class="${m.legend ? 'legend' : ''}"><h3>${m.name}</h3><p>${m.goal}</p>${done ? '' : `<div class="meter"><i style="width:${have / m.need * 100}%"></i></div><small>${have.toLocaleString()} of ${m.need.toLocaleString()}</small>`}<p class="bonus">${m.bonus}</p>${done ? `<button id="kit-${m.id}" data-id="${m.id}" aria-pressed="${on}">${on ? 'Bringing it' : 'Bring it'}</button>` : ''}${m.legend ? `<button class="see" id="see-${m.id}" data-see="${m.id}">See it in action</button>` : ''}</li>`;
   }).join('');
 }
-$('list').onclick = e => { const id = e.target.dataset?.id; if (!id) return; goals.toggle(id); keep(); list(); $('kit-' + id).focus({ preventScroll: true }); wake(); play('gain'); };
+$('peekBack').onclick = () => show('goals');
+$('list').onclick = e => { if (e.target.dataset?.see) return peek(e.target.dataset.see); const id = e.target.dataset?.id; if (!id) return; goals.toggle(id); keep(); list(); $('kit-' + id).focus({ preventScroll: true }); wake(); play('gain'); };
 $('open').onclick = () => show('goals'); $('back').onclick = () => show('home');
 function medal(dt) {
   if (medalT > 0 && (medalT -= dt) <= 0) $('medal').hidden = true;
-  if (medalT <= 0 && medals.length) { const m = medals.shift(); $('medalName').textContent = m.name; $('medalBonus').textContent = 'Bonus unlocked: ' + m.short; $('medal').hidden = false; medalT = 2.6; play('medal'); }
+  if (medalT <= 0 && medals.length) { const m = medals.shift(); $('medalName').textContent = m.name; $('medalBonus').textContent = (m.legend ? 'Legend unlocked: ' : 'Bonus unlocked: ') + m.short; $('medal').hidden = false; medalT = 2.6; play('medal'); }
 }
 
 function finish() {
@@ -98,12 +103,12 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = Math.min(1 / 25, Math.max(0, raw));
   // Phones that struggle get fewer pixels rather than a jerky game.
   if (raw < 0.2 && mode !== 'pause') { slow += raw; if (++frames === 90) { if (slow / 90 > 0.0215 && view.quality > 1) { view.quality = Math.max(1, view.quality - 0.35); view.size(); } slow = frames = 0; } }
-  const live = mode === 'play' || mode === 'home';
+  const live = mode === 'play' || mode === 'home' || mode === 'peek';
   if (live && !sim.over) {
-    if (mode === 'home') goal = bot.aim(sim, dt); else { if (keys.has('arrowleft') || keys.has('a')) goal -= 13 * dt; if (keys.has('arrowright') || keys.has('d')) goal += 13 * dt; goal = Math.max(-EDGE, Math.min(EDGE, goal)); }
+    if (mode !== 'play') goal = bot.aim(sim, dt); else { if (keys.has('arrowleft') || keys.has('a')) goal -= 13 * dt; if (keys.has('arrowright') || keys.has('d')) goal += 13 * dt; goal = Math.max(-EDGE, Math.min(EDGE, goal)); }
     const events = sim.step(dt, goal); view.react(events, sim); if (mode === 'play') { tell(events); const got = goals.watch(events, sim); if (got.length) { earned.push(...got); medals.push(...got); keep(); } } names -= dt;
   }
-  if (mode === 'home' && sim.over) demo();
+  if (mode === 'home' && sim.over) demo(); if (mode === 'peek' && sim.over) peek(sim.legend);
   if (mode === 'play') { hud(); medal(dt); if (note > 0 && (note -= dt) <= 0) $('note').hidden = true; if (sim.over && (endWait -= dt) <= 0) { $('note').hidden = true; finish(); } }
   view.draw(sim, mode === 'pause' || mode === 'goals' ? 0 : dt, { names: mode === 'play' ? names : 0, bare: mode === 'home' || mode === 'goals', calm });
 }

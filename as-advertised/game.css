@@ -45,6 +45,11 @@ dl { display: grid; gap: 6px; background: var(--deep); border-radius: 16px; padd
 #list li { background: var(--deep); border-radius: 18px; padding: 14px 16px; display: grid; gap: 6px; } #list h3 { margin: 0; font-weight: 400; font-size: 21px; line-height: 1.1; } #list p { font-size: 16px; color: #cfe0ff; } #list .bonus { color: #ffe08a; }
 #list button { background: #fff; color: var(--ink); margin-top: 4px; } #list button[aria-pressed=true] { background: var(--gold); }
 .sheet { overflow-y: auto; }
+#list .title { background: none; padding: 14px 0 0; } #list .title h3 { font-size: 32px; color: var(--gold); } #list .title p { color: #fff; }
+#list .legend { background: var(--gold); color: var(--ink); } #list .legend h3 { font-size: 24px; } #list .legend p, #list .legend small { color: #4a3500; } #list .legend .bonus { color: var(--ink); font-size: 17px; } .legend .meter { background: #a87400; } .legend .meter i { background: #fff; }
+#list .legend button[aria-pressed=true] { background: var(--blue); color: #fff; } #list .legend .see { background: var(--deep); color: #fff; }
+#peek { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+#peek .in { background: var(--blue); border-radius: 24px 24px 0 0; padding: 18px max(20px, calc(50% - 220px)) calc(env(safe-area-inset-bottom) + 18px); display: grid; gap: 12px; text-align: center; }
 @media (max-height: 560px) { h1 { font-size: 44px; padding-top: 12px; } .deck p { display: none; } .deck { padding-top: 12px; gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { #note { animation: none; } }
 .deck > p:has(+ #again:not([hidden])) { display: none; } /* returning players get more of the road */

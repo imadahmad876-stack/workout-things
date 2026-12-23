@@ -49,7 +49,7 @@ The three-lane army game from the mobile ads, as an actual game. It has no ads, 
 - **Middle lane:** enemies, with a boss at the end of every stage. Whatever reaches your line runs at your squad.
 - **Right lane:** shoot a crate down to 0 to unlock what is on top of it.
 
-Milestones carry over between games. Each unlocks a starting bonus, and you choose which to bring: one at first, two after 4 milestones, three after 8.
+Milestones carry over between games. Each unlocks a starting bonus, and you choose which to bring: one at first, two after 4 milestones, three after 8. Six very hard ones unlock legends, powers that change how the game plays, one at a time in their own slot.
 
 | File | What it holds |
 | --- | --- |

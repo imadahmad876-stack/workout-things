@@ -44,12 +44,14 @@ export function slot(i, n) {
 export class Sim {
   constructor(start = {}, seed = (Math.random() * 2 ** 31) | 0) {
     this.seed = seed;
-    Object.assign(this, { stage: 1, troops: 5, weapon: 0, damage: 1, rate: 1, drones: 0, score: 0, kills: 0, shield: 0, chance: 0, firstGate: 0 }, start);
+    Object.assign(this, { stage: 1, troops: 5, weapon: 0, damage: 1, rate: 1, drones: 0, score: 0, kills: 0, shield: 0, chance: 0, firstGate: 0, legend: '' }, start);
     this.x = 0; this.time = 0; this.over = false; this.events = [];
     this.enemies = []; this.bullets = []; this.gates = []; this.crates = []; this.rocks = [];
     this.freeze = 0; this.boss = null; this.bag = []; this.id = 0;
     this.shot = 0; this.turn = 0; this.droneT = 0; this.peak = this.troops;
     this.firstCrate = this.stage === 1;
+    this.beaten = 0; this.shellT = 2; this.holeT = 5; this.hole = null; this.crossed = 0;
+    this.titan = this.legend === 'titan' ? { x: 0, z: -9, hp: 1, down: 0, punch: 0, flash: 0 } : null;
     this.begin();
   }
   rnd() { let t = (this.seed = (this.seed + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -60,7 +62,7 @@ export class Sim {
     this.emit('stage', { stage: this.stage });
   }
   // What a player keeps when they retry this stage.
-  save() { const { stage, troops, weapon, damage, rate, drones, score, kills, chance } = this; return { stage, troops, weapon, damage, rate, drones, score, kills, chance }; }
+  save() { const { stage, troops, weapon, damage, rate, drones, score, kills, chance, legend } = this; return { stage, troops, weapon, damage, rate, drones, score, kills, chance, legend }; }
   get hard() { return this.stage - 1 + Math.min(1, this.t / TUNE.stage) * (this.stage === 1 ? 0.55 : 0.8); }
   get scale() { return toughness(this.hard); }
   get dps() { const w = WEAPONS[this.weapon]; return this.troops * w.dmg * w.rate * (w.pellets || 1) * this.damage * this.rate; }
@@ -105,6 +107,7 @@ export class Sim {
   }
 
   lose(n, x = this.x, z = 0) {
+    if (this.legend === 'tank') n = Math.ceil(n / 4);
     n = Math.min(this.troops, Math.round(n)); if (n <= 0) return;
     const held = Math.min(this.shield, n); this.shield -= held; n -= held;
     if (held) this.emit('block', { x, z });
@@ -122,7 +125,10 @@ export class Sim {
     if (e.hp <= 0.001) {
       e.dead = true; this.kills++;
       this.score += e.boss ? 1000 * this.stage : ENEMIES[e.kind].score;
-      if (e.boss) this.win(e); else this.emit('kill', { x: e.x, z: e.z, kind: e.kind });
+      if (e.boss) this.win(e); else {
+        this.emit('kill', { x: e.x, z: e.z, kind: e.kind });
+        if (this.legend === 'turncoats' && ++this.beaten % 10 === 0) this.join(1 + Math.floor((this.stage - 1) / 2), e.x, e.z);
+      }
     }
     return took;
   }
@@ -156,6 +162,10 @@ export class Sim {
     while (this.shot >= 1) {
       this.shot--; const [sx] = slot((this.turn = (this.turn + 1 + (cols >> 1)) % front), shown), d = this.troops / n * w.dmg * this.damage, k = w.pellets || 1;
       for (let i = 0; i < k; i++) this.bullets.push({ x: this.x + sx, z: -0.6 - this.rnd() * 0.7, vx: k > 1 ? (i - 1) * 1.3 : 0, d, splash: w.splash, pierce: w.pierce, seen: w.pierce ? new Set() : null });
+      if (this.legend === 'crossfire') { // each shot has a twin, taking turns between the other two lanes
+        const here = this.x < -1.65 ? 0 : this.x > 1.65 ? 2 : 1, other = [0, 1, 2].filter(i => i !== here)[this.crossed++ % 2];
+        this.bullets.push({ x: (other - 1) * 3.3 + Math.max(-1.3, Math.min(1.3, sx)), z: -1.2, vx: 0, d: d * k * 0.8, splash: w.splash, pierce: w.pierce, seen: w.pierce ? new Set() : null });
+      }
       this.emit('shot', { x: this.x + sx });
     }
   }
@@ -186,15 +196,41 @@ export class Sim {
   }
   bossMove(b, dt, slow) {
     b.phase += dt * slow; b.swing = Math.max(0, b.swing - dt * 2.2); b.act -= dt * slow; b.dash = Math.max(0, b.dash - dt * slow);
-    if (b.z < -2.4) b.z = Math.min(-2.4, b.z + b.speed * (b.dash > 0 ? 5 : 1) * dt * slow);
-    else if ((b.slam -= dt * slow) <= 0) { b.slam = 1.15; b.swing = 1; this.emit('slam', { x: b.x, z: b.z + 1.5 }); this.lose(Math.ceil(this.troops * 0.12) + 2, this.x, 0); }
+    const held = this.titan && !this.titan.down && b.z <= -11.4, stop = held ? -11.4 : -2.4;
+    if (b.z < stop) b.z = Math.min(stop, b.z + b.speed * (b.dash > 0 ? 5 : 1) * dt * slow);
+    else if ((b.slam -= dt * slow) <= 0) { b.slam = 1.15; b.swing = 1; if (held) { this.hitTitan(0.07); this.emit('slam', { x: b.x, z: b.z + 1.5 }); return; } this.emit('slam', { x: b.x, z: b.z + 1.5 }); this.lose(Math.ceil(this.troops * 0.12) + 2, this.x, 0); }
+    if (this.hole) b.z = Math.max(FAR + 4, b.z - (2.6 + b.speed) * dt); // bosses are too heavy to swallow, but they are dragged back up the road
     if (b.z > -5) b.x += Math.sign(this.x - b.x) * Math.min(Math.abs(this.x - b.x), 2.4 * dt * slow);
     if (b.act <= 0) {
       b.swing = 1;
-      if (b.kind === 'rocks') { b.act = 3.2; this.rocks.push({ id: ++this.id, x: this.x, fx: b.x, fz: b.z, t: 0, T: 1.5 }); }
+      if (b.kind === 'rocks') { b.act = 3.2; this.rocks.push({ id: ++this.id, x: this.x, z: 0, fx: b.x, fz: b.z, t: 0, T: 1.5 }); const r = this.rocks.at(-1); if (this.titan && !this.titan.down) { r.x = this.titan.x; r.z = this.titan.z; r.caught = true; } }
       if (b.kind === 'brood') { b.act = 3.4; for (let i = 0; i < 3 + this.stage; i++) this.spawnEnemy('runner', b.x + (this.rnd() - 0.5) * 2.4, b.z + 1 + this.rnd()); }
       if (b.kind === 'charge') { b.act = 5; b.dash = 0.8; this.emit('charge'); }
     }
+  }
+  hitTitan(share) {
+    const t = this.titan; t.hp -= share; if (share > 0.02) t.flash = 1;
+    if (t.hp <= 0) { t.down = 9; t.hp = 0; this.emit('fall', { x: t.x, z: t.z }); }
+  }
+  // The legends that act by themselves. Their strength follows the squad's, so they stay useful at any stage.
+  power(dt) {
+    if (this.legend === 'tank' && (this.shellT -= dt) <= 0) {
+      let to = null; for (const e of this.enemies) if (!e.dead && e.z > -44 && (!to || e.z > to.z)) to = e;
+      if (to) { this.shellT = 1.7; const { x, z } = to, d = this.dps * 2.2; this.emit('shell', { x, z }); for (const e of [...this.enemies]) if (Math.hypot(e.x - x, e.z - z) < 3.4 + e.r) this.hurt(e, d); }
+    }
+    if (this.legend === 'hole') {
+      if (!this.hole && (this.holeT -= dt) <= 0 && this.enemies.some(e => e.z > -40)) { this.hole = { x: 0, z: -20, t: 0, T: 3.4 }; this.holeT = 12; this.emit('hole'); }
+      const h = this.hole;
+      if (h && (h.t += dt) > h.T) {
+        this.hole = null; this.emit('implode', { x: h.x, z: h.z });
+        for (const e of [...this.enemies]) if (Math.hypot(e.x - h.x, e.z - h.z) < 3.5 + e.r) this.hurt(e, e.boss ? e.max * 0.15 : e.hp + 1);
+      }
+    }
+    const t = this.titan; if (!t) return;
+    t.flash = Math.max(0, t.flash - dt * 6);
+    if (t.down) { if ((t.down -= dt) <= 0) { t.down = 0; t.hp = 1; this.emit('rise', { x: t.x, z: t.z }); } return; }
+    t.punch -= dt; const near = this.enemies.filter(e => !e.dead && e.z > t.z - 4.6 && e.z < t.z + 1);
+    if (near.length && t.punch <= 0) { t.punch = 0.8; this.emit('punch', { x: t.x, z: t.z - 2 }); for (const e of near) this.hurt(e, this.dps * 0.9); }
   }
   step(dt, target) {
     this.events = []; if (this.over) return this.events;
@@ -212,11 +248,14 @@ export class Sim {
       if (best) { this.emit('zap', { x: best.x, z: best.z }); let d = this.dps * 0.13 * this.drones * 0.3; this.hurt(best, d); }
     }
 
+    this.power(dt);
     const slow = this.freeze > 0 ? 0.12 : 1, reach = halfWidth(this.troops) + 0.35;
     for (const e of [...this.enemies]) {
       e.flash = Math.max(0, e.flash - dt * 9); if (e.dead) continue;
       if (e.boss) { this.bossMove(e, dt, slow); continue; }
-      e.phase += dt * e.speed * 2.2 * slow; const s = e.speed * dt * slow;
+      e.phase += dt * e.speed * 2.2 * slow; const s = e.speed * dt * slow, h = this.hole;
+      if (h && Math.abs(e.z - h.z) < 17) { const gx = h.x - e.x, gz = h.z - e.z, far = Math.hypot(gx, gz), go = Math.min(far, 13 * dt); if (far > 0.01) { e.x += gx / far * go; e.z += gz / far * go; } continue; }
+      if (this.titan && !this.titan.down && e.z <= -10.3 && e.z + s > -10.3) { this.hitTitan(dt * e.bite * 0.0012 / (1 + this.stage * 0.12)); continue; }
       if (e.z < -0.7) e.z += s;
       if (e.z > -3.2) { const gap = this.x + e.aim * reach - e.x; e.x += Math.sign(gap) * Math.min(Math.abs(gap), s * 1.1); }
       if (e.z > -0.8 && Math.abs(e.x - this.x) < reach + e.r) { e.dead = true; this.emit('kill', { x: e.x, z: e.z, kind: e.kind }); this.lose(e.bite, e.x, e.z); }
@@ -225,7 +264,8 @@ export class Sim {
       g.z += 5.4 * dt; g.flash = Math.max(0, g.flash - dt * 8);
       if (!g.used && g.z > -0.3) {
         g.used = true;
-        if (Math.abs(this.x - LANES.troops) < 1.55) { g.taken = true; if (g.value > 0) this.join(g.value, LANES.troops, 0, { gate: true, turned: g.start < 0 }); else this.lose(-g.value, LANES.troops, 0); }
+        const pull = this.legend === 'magnet';
+        if (pull ? g.value > 0 : Math.abs(this.x - LANES.troops) < 1.55) { g.taken = true; if (g.value > 0) this.join(g.value, pull ? this.x : LANES.troops, 0, { gate: true, turned: g.start < 0 }); else this.lose(-g.value, LANES.troops, 0); }
       }
       if (g.taken || g.z > 9) g.dead = true;
     }
@@ -234,7 +274,7 @@ export class Sim {
       if (!c.used && !c.dead && c.z > -1) { if (c.z > 1.5) c.used = true; else if (Math.abs(this.x - LANES.power) < 1.5) { c.dead = true; this.emit('crash', { x: LANES.power, z: 0 }); this.lose(Math.ceil(this.troops * 0.25) + 1, LANES.power, 0); } }
       if (c.z > 9) c.dead = true;
     }
-    for (const r of this.rocks) if ((r.t += dt) > r.T) { r.dead = true; this.emit('rock', { x: r.x, z: 0 }); if (Math.abs(this.x - r.x) < 1.7) this.lose(Math.ceil(this.troops * 0.2) + 2, r.x, 0); }
+    for (const r of this.rocks) if ((r.t += dt) > r.T) { r.dead = true; this.emit('rock', { x: r.x, z: r.z }); if (r.caught) { if (!this.titan.down) this.hitTitan(0.05); } else if (Math.abs(this.x - r.x) < 1.7) this.lose(Math.ceil(this.troops * 0.2) + 2, r.x, 0); }
     for (const k of ['enemies', 'bullets', 'gates', 'crates', 'rocks']) if (this[k].some(o => o.dead)) this[k] = this[k].filter(o => !o.dead);
     return this.events;
   }
