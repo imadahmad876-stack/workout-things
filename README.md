@@ -66,18 +66,20 @@ There is no build step. If you add a file, list it in `sw.js` so it works offlin
 
 Prayer times, the adhan, the dua after it and the whole Quran, on a phone. It lives in `adhan` and shares nothing with the other two except the address.
 
-**Open it:** https://imadahmad876-stack.github.io/workout-things/adhan/ (once this folder is on `main`). Install it the same way as As Advertised. The prayer times then work without signal. Sound streams, so it needs one.
+**Open it:** https://imadahmad876-stack.github.io/workout-things/adhan/. Install it the same way as As Advertised. The prayer times then work without signal. Sound streams, so it needs one.
 
 - **Today:** the next prayer, today's times and a short reminder. Times are worked out on the phone, and the location never leaves it.
 - **Adhan clock:** phones don't let a web app make sound while it is closed. Leave the clock open and the adhan plays by itself.
 - **Quran:** 114 surahs and 14 reciters from Quran.com, with a sleep timer. It remembers where you stopped.
 - **Speakers at home:** a link to an Adhan Hub, if you have one. Its address is typed in on the phone and kept there. Never put it in this repository.
+- **Notifications:** the Adhan Hub can tell the phone when each prayer comes in, also when the app is closed. The phone makes its own key and hands it to the hub through a link that opens the hub's page, so nothing passes through this site. An iPhone needs iOS 16.4 or newer and the app on its Home Screen.
 
 | File | What it holds |
 | --- | --- |
 | `js/data.js` | The recordings, surahs, reciters and reminders. |
 | `js/times.js` | Prayer times, using [adhan-js](https://github.com/batoulapps/adhan-js) (MIT licence). |
 | `js/player.js` | Plays one sound at a time, and brings the Quran back after the adhan. |
+| `js/notify.js` | Makes the phone ready for notifications. `sw.js` shows them. |
 | `js/app.js` | The screens, settings and the clock. |
 
 No recordings are kept here. Phones stream them from AlAdhan and the Internet Archive, and each one links to its source. AlAdhan [says](https://community.islamic.network/d/255) its adhans may be used in apps. The Internet Archive ones are marked free to use by whoever uploaded them, which nobody has confirmed with the muezzins, and the three from Tunisia are for non-commercial use only. Have an imam or teacher review the reminders before other people rely on them.

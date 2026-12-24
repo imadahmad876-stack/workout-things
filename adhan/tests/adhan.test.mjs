@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import test from 'node:test';
-import { AFTER, BEFORE, RECITERS, RECORDINGS, SURAHS } from '../js/data.js'; import { PRAYERS, around, reminder, timesFor } from '../js/times.js';
+import { AFTER, BEFORE, RECITERS, RECORDINGS, SURAHS } from '../js/data.js'; import { newKeys, turnOn } from '../js/notify.js'; import { PRAYERS, around, reminder, timesFor } from '../js/times.js';
 const HERE = path.join(import.meta.dirname, '..'), read = f => fs.readFileSync(path.join(HERE, f), 'utf8');
 const prayers = Object.fromEntries(PRAYERS.map(p => [p, { offset: 0 }])), base = { lat: 40.713, lon: -74.006, method: 'NorthAmerica', asr: 'earlier', high: 'MiddleOfTheNight', prayers };
 
@@ -22,6 +22,15 @@ test('recordings are complete and allowed by the page', () => {
   const media = /media-src ([^;]+)/.exec(read('index.html'))[1].split(' '); assert.equal(new Set(RECORDINGS.map(r => r.id)).size, RECORDINGS.length);
   for (const r of RECORDINGS) { assert.ok(media.includes(new URL(r.url).origin), r.url); assert.match(r.page, /^https:/); assert.ok(r.end > r.start && r.title && r.by); if (r.slot !== 'dua') assert.ok(r.takbir - r.start > 4 && r.takbir - r.start < 40, r.id); }
   assert.deepEqual(['adhan', 'adhan_fajr', 'dua'].map(s => RECORDINGS.filter(r => r.slot === s).length), [15, 4, 3]); assert.equal(SURAHS.length, 114); assert.equal(SURAHS.reduce((n, s) => n + s[3], 0), 6236); assert.equal(RECITERS.length, 14);
+});
+test('the hub gets everything it needs to reach this phone, and the keys belong together', async () => {
+  const calls = [], b64 = (b, u) => Buffer.from(b).toString(u), old = { unsubscribe: async () => calls.push('old one ended') }, put = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  put('location', { href: 'https://example.org/adhan/' }); put('navigator', { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: async () => old, subscribe: async o => { calls.push(o); return { endpoint: 'https://web.push.apple.com/x', toJSON: () => ({ keys: { p256dh: 'P', auth: 'A' } }) }; } } }) } });
+  const keys = await newKeys(); put('Notification', { requestPermission: async () => 'denied' }); assert.equal(await turnOn(keys, 'iPhone'), null); assert.equal(calls.length, 0);
+  put('Notification', { requestPermission: async () => 'granted' }); const code = await turnOn(keys, 'My \u201Cphone\u201D'), card = JSON.parse(Buffer.from(code, 'base64url')); assert.match(code, /^[\w-]+$/); assert.equal(calls[0], 'old one ended'); assert.equal(calls[1].userVisibleOnly, true);
+  assert.deepEqual({ ...card, key: '', id: '' }, { id: '', name: 'My \u201Cphone\u201D', endpoint: 'https://web.push.apple.com/x', p256dh: 'P', auth: 'A', key: '', site: 'https://example.org/adhan/' }); assert.match(card.id, /^phone-[a-z0-9]{12}$/); assert.equal(card.key.length, 43);
+  const pub = calls[1].applicationServerKey, jwk = { kty: 'EC', crv: 'P-256', x: b64(pub.slice(1, 33), 'base64url'), y: b64(pub.slice(33), 'base64url') }, how = { name: 'ECDSA', hash: 'SHA-256' }, msg = new Uint8Array([1, 2, 3]);
+  const secret = await crypto.subtle.importKey('jwk', { ...jwk, d: card.key }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), open = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']); assert.ok(await crypto.subtle.verify(how, open, await crypto.subtle.sign(how, secret, msg), msg));
 });
 test('every file is kept for use without signal, and no home address is in here', () => {
   const kept = eval(/FILES = (\[[^\]]+\])/.exec(read('sw.js'))[1]).map(f => f === './' ? 'index.html' : f), have = fs.readdirSync(HERE, { recursive: true }).filter(f => /\.(js|css|html|json)$/.test(f) && !/^tests|^sw\.js/.test(f));

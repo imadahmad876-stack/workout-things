@@ -1,5 +1,6 @@
 import { AFTER, BEFORE, RECITERS, RECORDINGS, SURAHS } from './data.js';
 import { HIGH, METHODS, PRAYERS, around, methodFor, reminder, timesFor } from './times.js';
+import { isOn, newKeys, possible, refused, turnOff, turnOn } from './notify.js';
 import { Player, chapters } from './player.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -8,7 +9,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1), KEY = 'adhan.v1';
 const SLOTS = { adhan: 'Adhan', adhan_fajr: 'Fajr adhan', dua: 'Dua after the adhan' }, MODES = { full: 'Full adhan', takbir: 'Opening takbir', silent: 'Silent' };
 
 /* ---------- what this phone remembers ---------- */
-const fresh = () => ({ lat: null, lon: null, method: methodFor(Intl.DateTimeFormat().resolvedOptions().timeZone), asr: 'earlier', high: 'MiddleOfTheNight', prayers: Object.fromEntries(PRAYERS.map(p => [p, { mode: 'full', offset: 0 }])), dua: true, pick: {}, hub: '', reciter: RECITERS[0][0], after: 'on', place: null });
+const fresh = () => ({ lat: null, lon: null, method: methodFor(Intl.DateTimeFormat().resolvedOptions().timeZone), asr: 'earlier', high: 'MiddleOfTheNight', prayers: Object.fromEntries(PRAYERS.map(p => [p, { mode: 'full', offset: 0 }])), dua: true, pick: {}, hub: '', reciter: RECITERS[0][0], after: 'on', place: null, notify: null });
 const S = fresh();
 try { const old = JSON.parse(localStorage.getItem(KEY)); if (old) { for (const p of PRAYERS) Object.assign(S.prayers[p], old.prayers?.[p]); Object.assign(S, old, { prayers: S.prayers }); if (!METHODS[S.method]) S.method = fresh().method; if (!HIGH[S.high]) S.high = fresh().high; } } catch (e) { /* unreadable: start again */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('This phone would not save that.'); } };
@@ -89,8 +90,34 @@ function hubAddress(text) {
 function drawHub() {
   $('#hubnote').textContent = S.hub ? 'Opens your Adhan Hub. Works on your home Wi-Fi.' : 'Have an Adhan Hub? Add its address once and its speaker controls open from here.';
   $('#hubgo').replaceChildren(S.hub ? el('a', { className: 'button main', href: S.hub, target: '_blank', rel: 'noopener', textContent: 'Open speaker controls' }) : el('button', { textContent: 'Add the address', onclick: () => { show('settings'); $('#hub').scrollIntoView({ block: 'center' }); $('#hub').focus(); } }));
+  if (S.hub && !S.notify && possible()) $('#hubgo').append(' ', el('button', { textContent: 'Turn on notifications', onclick: () => { show('settings'); $('#notify').scrollIntoView({ block: 'center' }); } }));
 }
-$('#hub').onchange = () => { const a = hubAddress($('#hub').value); if (a === null) return toast('That address does not look right. Example: 192.168.1.20:8080'); S.hub = a; $('#hub').value = a.replace(/\/$/, ''); save(); drawHub(); toast(a ? 'Saved on this phone' : 'Address removed'); };
+$('#hub').onchange = () => { const a = hubAddress($('#hub').value); if (a === null) return toast('That address does not look right. Example: 192.168.1.20:8080'); S.hub = a; $('#hub').value = a.replace(/\/$/, ''); save(); drawHub(); drawNotify(); toast(a ? 'Saved on this phone' : 'Address removed'); };
+
+/* ---------- notifications, sent by the hub ----------
+   The hub's page has a plain address, which this app may not talk to by itself. So a link carries what the hub needs, and the hub asks before it starts. */
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const device = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? 'Android phone' : 'Computer';
+let working = false;
+async function drawNotify() {
+  const say = (t, ...buttons) => { $('#notenote').textContent = t; $('#notego').replaceChildren(...buttons); }, button = (t, f, main) => el('button', { className: main ? 'main' : '', textContent: t, onclick: f });
+  if (!possible()) return say(device === 'iPhone' && !installed ? 'Open this app from your Home Screen to turn these on.' : 'This phone or browser does not offer notifications to web apps. An iPhone needs iOS 16.4 or newer.');
+  if (!S.hub) return say('Your Adhan Hub can tell this phone when each prayer comes in, also when the app is closed. Add its address above first.');
+  if (refused()) return say(`Notifications are turned off for this app. Allow them in your phone’s settings${device === 'iPhone' ? ', under Notifications, Adhan' : ''}, then come back.`);
+  const on = await isOn(), n = S.notify;
+  if (!on || !n?.code) return say(n?.code ? 'Notifications stopped working on this phone. Turn them on again.' : 'Your Adhan Hub can tell this phone when each prayer comes in, also when the app is closed. Do this at home, on your own Wi-Fi.', button('Turn on notifications', begin, true));
+  const link = (t, main) => el('a', { className: 'button' + (main ? ' main' : ''), href: `${S.hub}#phone=${n.code}`, target: '_blank', rel: 'noopener', textContent: t, onclick: () => { n.sent = true; save(); setTimeout(drawNotify, 1000); } });
+  const copy = button('Copy the code', () => navigator.clipboard.writeText(n.code).then(() => toast('Copied. Paste it on the hub under Settings, Phones.'), () => toast('This phone would not copy it.')));
+  const off = button('Turn off', async () => { await turnOff(); S.notify = null; save(); drawHub(); drawNotify(); toast('Notifications are off'); });
+  n.sent ? say('This phone is ready. If the test notification arrived, you are done. Choose prayers on the hub, under Settings, Phones.', link('Connect again'), copy, off) : say('One step left: tell your hub about this phone. Its page opens and asks you to confirm. If it does not ask, the hub needs its update first.', link('Finish on your hub', true), copy, off);
+}
+let keys = null; if (possible()) newKeys().then(k => { keys = k; }, () => {});
+async function begin() {
+  if (working || !keys) return; working = true;
+  try { const code = await turnOn({ ...keys, id: S.notify?.id || keys.id }, device); if (code) { S.notify = { id: S.notify?.id || keys.id, code, sent: false }; save(); drawHub(); } else toast('Without your permission the phone will not show them.'); }
+  catch (e) { toast(navigator.onLine === false ? 'This needs a signal.' : 'The phone could not turn notifications on. Try again.'); }
+  finally { working = false; } drawNotify();
+}
 
 /* ---------- Quran ---------- */
 const links = {}, quiet = () => {};
@@ -156,14 +183,13 @@ function tick() {
   if (clockOn && armed && now >= armed.at) { const due = armed; near = around(S, now); armed = near.next; if (now - due.at < 2 * 6e4) ring(due.name); } // later than that, the phone was asleep
   const m = `${now.getHours()}:${now.getMinutes()}`; if (m !== minute || (near?.next && now >= near.next.at)) { minute = m; drawToday(); if (clockOn) drawClock(now); }
 }
-setInterval(tick, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { minute = ''; tick(); stayAwake(); } else remember(true); });
+setInterval(tick, 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { minute = ''; tick(); stayAwake(); drawNotify(); } else remember(true); });
 
 /* ---------- moving around, installing ---------- */
 function show(tab) { $$('[data-tab]').forEach(x => { x.toggleAttribute('aria-current', false); if (x.dataset.tab === tab) x.setAttribute('aria-current', 'page'); $('#' + x.dataset.tab).hidden = x.dataset.tab !== tab; }); if (tab === 'quran') linksFor(S.reciter).catch(quiet); scrollTo(0, 0); }
 $$('[data-tab]').forEach(b => b.onclick = () => show(b.dataset.tab));
-const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 if (navigator.standalone === false && navigator.maxTouchPoints) { $('#install').hidden = false; $('#install').append(el('h2', { textContent: 'Put it on your Home Screen first' }), el('ol', {}, el('li', { textContent: 'Tap the Share button in Safari. In newer versions it is behind the ••• button.' }), el('li', { textContent: 'Scroll down and tap Add to Home Screen.' }), el('li', { textContent: 'Open Adhan from your Home Screen and set it up there.' })), el('p', { className: 'soft', textContent: 'It then opens full screen, and the prayer times work without signal.' })); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); if (installed) return; $('#install').hidden = false; $('#install').replaceChildren(el('div', { className: 'row' }, el('h2', { className: 'grow', textContent: 'Install Adhan on this phone' }), el('button', { className: 'main', textContent: 'Install', onclick: () => { e.prompt(); $('#install').hidden = true; } }))); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(quiet);
 
-drawSlots(); drawPrayers(); fillForm(); drawHub(); drawSurahs(); tick();
+drawSlots(); drawPrayers(); fillForm(); drawHub(); drawNotify(); drawSurahs(); tick();
