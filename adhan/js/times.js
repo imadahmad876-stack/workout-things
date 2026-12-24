@@ -29,9 +29,10 @@ export function around(s, now) {
   return { last: all.filter(x => x.at <= now).pop() || null, next: all.find(x => x.at > now) || null };
 }
 
-/** The same choice the Adhan Hub makes: one line a day for each prayer, moving on by one daily. A prayer with lines of its own gets one of those every third day. */
+/** The same choice the Adhan Hub makes: one line a day for each prayer, moving on by one daily. A prayer with lines of its own gets those now and then, so that each comes round about as often as the shared ones. */
 export function reminder(list, prayer, at) {
   const day = Math.round(Date.UTC(at.getFullYear(), at.getMonth(), at.getDate()) / 864e5) + 719163, own = list.filter(r => r.prayers?.includes(prayer)); // counted from the year 1, as the hub does
-  if (own.length && day % 3 === 0) return own[day / 3 % own.length];
-  const shared = list.filter(r => !r.prayers); return shared[(day + PRAYERS.indexOf(prayer) * 3) % shared.length];
+  const shared = list.filter(r => !r.prayers), every = Math.max(2, Math.floor(shared.length / own.length)); // no lines of its own makes this endless
+  if (own.length && day % every === 0) return own[day / every % own.length];
+  return shared[(day + PRAYERS.indexOf(prayer) * Math.floor(shared.length / 5)) % shared.length];
 }

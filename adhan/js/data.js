@@ -159,7 +159,7 @@ export const RECITERS = [
   [97, "Yasser ad-Dussary"]
 ];
 
-// Meanings in plain English, not exact quotations. 'prayers' limits a line to certain prayers.
+// Meanings in plain English, not exact quotations. The same list as the Adhan Hub's. 'prayers' limits a line to certain prayers.
 export const BEFORE = [
   {"text": "The Prophet, peace and blessings be upon him, was asked which deed is most beloved to Allah. He said: prayer at its proper time.", "source": "Sahih al-Bukhari 527"},
   {"text": "The Prophet, peace and blessings be upon him, compared the five daily prayers to bathing in a river at your door five times a day. Just as no dirt would remain, Allah wipes away sins through them.", "source": "Sahih al-Bukhari 528"},
@@ -170,7 +170,28 @@ export const BEFORE = [
   {"text": "Allah says: establish prayer to remember Me.", "source": "Quran 20:14"},
   {"text": "The Prophet, peace and blessings be upon him, said that whoever prays the two cool prayers, Fajr and Asr, will enter Paradise.", "source": "Sahih al-Bukhari 574", "prayers": ["fajr", "asr"]},
   {"text": "The Prophet, peace and blessings be upon him, said that the two units of prayer before Fajr are better than this world and all it contains.", "source": "Sahih Muslim 725", "prayers": ["fajr"]},
-  {"text": "The Prophet, peace and blessings be upon him, said that whoever prays Fajr is under the protection of Allah.", "source": "Sahih Muslim 657", "prayers": ["fajr"]}
+  {"text": "The Prophet, peace and blessings be upon him, said that whoever prays Fajr is under the protection of Allah.", "source": "Sahih Muslim 657", "prayers": ["fajr"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that prayer in congregation is twenty-seven times better than prayer alone.", "source": "Sahih al-Bukhari 645"},
+  {"text": "The Prophet, peace and blessings be upon him, said that you are nearest to your Lord while you are prostrating, so call on Him then.", "source": "Sahih Muslim 482"},
+  {"text": "The Prophet, peace and blessings be upon him, said that for every prostration you make, Allah raises you a degree and removes a sin.", "source": "Sahih Muslim 488"},
+  {"text": "The Prophet, peace and blessings be upon him, said that a house in Paradise is built for whoever prays twelve voluntary units of prayer in a day and night.", "source": "Sahih Muslim 728"},
+  {"text": "The Prophet, peace and blessings be upon him, said that when you hear the call to prayer, repeat what the caller says.", "source": "Sahih al-Bukhari 611"},
+  {"text": "The Prophet, peace and blessings be upon him, said that when a believer washes for prayer, sins are washed away with the water.", "source": "Sahih Muslim 244"},
+  {"text": "The Prophet, peace and blessings be upon him, said that purity is half of faith, and that prayer is a light.", "source": "Sahih Muslim 223"},
+  {"text": "Allah tells the believers to seek help through patience and prayer, and says that He is with the patient.", "source": "Quran 2:153"},
+  {"text": "Allah says to tell your family to pray, and to be steadfast in it yourself.", "source": "Quran 20:132"},
+  {"text": "Allah says that the believers have succeeded, those who are humble in their prayer.", "source": "Quran 23:1-2"},
+  {"text": "Allah tells us to establish prayer, and says that good deeds wipe away bad ones.", "source": "Quran 11:114"},
+  {"text": "Allah says that hearts find rest in the remembrance of Allah.", "source": "Quran 13:28"},
+  {"text": "The Prophet, peace and blessings be upon him, said that if people knew the reward for praying Isha and Fajr in congregation, they would come even if they had to crawl.", "source": "Sahih al-Bukhari 615", "prayers": ["fajr", "isha"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that praying Fajr in congregation is like praying the whole night.", "source": "Sahih Muslim 656", "prayers": ["fajr"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that praying Isha in congregation is like praying half the night.", "source": "Sahih Muslim 656", "prayers": ["isha"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that the angels of the night and the angels of the day come together at the Fajr and Asr prayers.", "source": "Sahih al-Bukhari 555", "prayers": ["fajr", "asr"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that whoever prays before sunrise and before sunset, meaning Fajr and Asr, will not enter the Fire.", "source": "Sahih Muslim 634", "prayers": ["fajr", "asr"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that in the last third of every night our Lord asks: who is calling on Me, so that I may answer? Who is seeking My forgiveness, so that I may forgive?", "source": "Sahih al-Bukhari 1145", "prayers": ["fajr"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that whoever wakes, remembers Allah, washes and prays starts the morning full of energy and with a good heart.", "source": "Sahih al-Bukhari 1142", "prayers": ["fajr"]},
+  {"text": "Allah tells us that the dawn recitation of the Quran is witnessed.", "source": "Quran 17:78", "prayers": ["fajr"]},
+  {"text": "The Prophet, peace and blessings be upon him, said that missing the Asr prayer is like losing your family and your wealth.", "source": "Sahih al-Bukhari 552", "prayers": ["asr"]}
 ];
 
 export const AFTER = [
@@ -185,5 +206,30 @@ export const AFTER = [
   {"text": "The Prophet, peace and blessings be upon him, said that truthfulness leads to righteousness, and righteousness leads to Paradise.", "source": "Sahih al-Bukhari 6094"},
   {"text": "The Prophet, peace and blessings be upon him, said that Allah will not be merciful to those who are not merciful to people.", "source": "Sahih al-Bukhari 7376"},
   {"text": "Allah tells us to worship none but Him, and to treat our parents with kindness.", "source": "Quran 17:23"},
-  {"text": "Allah tells us not to mock one another, not to spy, and not to speak ill of each other behind their backs.", "source": "Quran 49:11-12"}
+  {"text": "Allah tells us not to mock one another, not to spy, and not to speak ill of each other behind their backs.", "source": "Quran 49:11-12"},
+  {"text": "The Prophet, peace and blessings be upon him, said that believers, in their love and mercy for one another, are like one body. When one part is unwell, all of it feels the pain.", "source": "Sahih al-Bukhari 6011"},
+  {"text": "The Prophet, peace and blessings be upon him, said that believers are to one another like the bricks of a wall, each one supporting the other.", "source": "Sahih al-Bukhari 481"},
+  {"text": "The Prophet, peace and blessings be upon him, said that the angel Jibril kept urging him to be good to neighbors, until he thought they would be made heirs.", "source": "Sahih al-Bukhari 6014"},
+  {"text": "The Prophet, peace and blessings be upon him, was asked which part of Islam is good. He said: feed people, and greet those you know and those you do not know.", "source": "Sahih al-Bukhari 12"},
+  {"text": "The Prophet, peace and blessings be upon him, was asked for advice, again and again. Each time he said: do not get angry.", "source": "Sahih al-Bukhari 6116"},
+  {"text": "The Prophet, peace and blessings be upon him, said that the signs of a hypocrite are lying when he speaks, breaking his promises, and betraying trust.", "source": "Sahih al-Bukhari 33"},
+  {"text": "The Prophet, peace and blessings be upon him, said that whoever would like more provision and a longer life should keep good ties with family.", "source": "Sahih al-Bukhari 5986"},
+  {"text": "The Prophet, peace and blessings be upon him, said that the deeds Allah loves most are those done regularly, even if they are small.", "source": "Sahih al-Bukhari 6464"},
+  {"text": "The Prophet, peace and blessings be upon him, was asked who most deserves our good company. He said your mother, three times, and then your father.", "source": "Sahih al-Bukhari 5971"},
+  {"text": "The Prophet, peace and blessings be upon him, said not to shun your brother for more than three nights, and that the better of the two is the one who greets first.", "source": "Sahih al-Bukhari 6077"},
+  {"text": "The Prophet, peace and blessings be upon him, said that whoever takes care of his brother's needs, Allah takes care of his needs.", "source": "Sahih al-Bukhari 2442"},
+  {"text": "The Prophet, peace and blessings be upon him, said that Allah does not look at your faces or your wealth, but at your hearts and your deeds.", "source": "Sahih Muslim 2564"},
+  {"text": "The Prophet, peace and blessings be upon him, said that Allah helps a servant for as long as the servant helps his brother.", "source": "Sahih Muslim 2699"},
+  {"text": "The Prophet, peace and blessings be upon him, said that Allah is gentle, and loves gentleness.", "source": "Sahih Muslim 2593"},
+  {"text": "The Prophet, peace and blessings be upon him, said that gentleness makes everything more beautiful, and that anything without it is spoiled.", "source": "Sahih Muslim 2594"},
+  {"text": "The Prophet, peace and blessings be upon him, said that backbiting is saying something about your brother that he would dislike, even if it is true.", "source": "Sahih Muslim 2589"},
+  {"text": "Allah loves those who do good: who give in good times and hard times, hold back their anger, and pardon people.", "source": "Quran 3:134"},
+  {"text": "Allah commands justice, doing good, and giving to relatives.", "source": "Quran 16:90"},
+  {"text": "Allah describes His servants as those who walk gently on the earth, and answer harsh words with words of peace.", "source": "Quran 25:63"},
+  {"text": "Luqman told his son not to turn away from people in contempt, and not to walk with arrogance.", "source": "Quran 31:18"},
+  {"text": "Allah tells us to answer bad with what is better, so that an enemy may become like a close friend.", "source": "Quran 41:34"},
+  {"text": "Allah tells us to be just, and never to let hatred of a people keep us from being just.", "source": "Quran 5:8"},
+  {"text": "Allah says that the believers are brothers, so make peace between your brothers.", "source": "Quran 49:10"},
+  {"text": "Allah says that whoever does an atom's weight of good will see it.", "source": "Quran 99:7"},
+  {"text": "Allah promises that if you are grateful, He will give you more.", "source": "Quran 14:7"}
 ];
