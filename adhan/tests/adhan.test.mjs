@@ -15,6 +15,9 @@ test('says so where the sun gives no answer', () => { process.env.TZ = 'Europe/O
 test('reminders fit the prayer and hold still all day', () => {
   for (let d = 1; d < 60; d++) for (const p of PRAYERS) for (const list of [BEFORE, AFTER]) { const a = reminder(list, p, new Date(2026, 0, d, 1)), b = reminder(list, p, new Date(2026, 0, d, 23)); assert.equal(a, b); assert.ok(a.text && a.source && (!a.prayers || a.prayers.includes(p))); }
 });
+test('every reminder gets its turn, and no prayer repeats the one before', () => {
+  for (const list of [BEFORE, AFTER]) { let last = null; const heard = Object.fromEntries(PRAYERS.map(p => [p, new Set()])); for (let d = 1; d <= 120; d++) for (const p of PRAYERS) { const r = reminder(list, p, new Date(2026, 0, d, 12)); assert.notEqual(r, last); last = r; heard[p].add(r); } for (const p of PRAYERS) assert.equal(heard[p].size, list.filter(r => !r.prayers || r.prayers.includes(p)).length, p); }
+});
 test('recordings are complete and allowed by the page', () => {
   const media = /media-src ([^;]+)/.exec(read('index.html'))[1].split(' '); assert.equal(new Set(RECORDINGS.map(r => r.id)).size, RECORDINGS.length);
   for (const r of RECORDINGS) { assert.ok(media.includes(new URL(r.url).origin), r.url); assert.match(r.page, /^https:/); assert.ok(r.end > r.start && r.title && r.by); if (r.slot !== 'dua') assert.ok(r.takbir - r.start > 4 && r.takbir - r.start < 40, r.id); }
