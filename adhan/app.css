@@ -1,0 +1,73 @@
+/* The same look as the Adhan Hub's own page. */
+:root { color-scheme: light dark; --bg: #f4f6f3; --card: #fff; --ink: #17231f; --soft: #5a6b65; --line: #d9e0db; --main: #1f4d46; --on: #fff; --tint: #e3ece7; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101715; --card: #19221f; --ink: #e8efeb; --soft: #9fb0a9; --line: #2c3934; --main: #8fcbbb; --on: #0e1a17; --tint: #22312c; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(76px + env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+body.sound { padding-bottom: calc(146px + env(safe-area-inset-bottom)); }
+main { max-width: 620px; margin: 0 auto; padding: 18px 16px; }
+h1 { font-size: 1.05rem; margin: 0; color: var(--soft); font-weight: 600; }
+h2 { font-size: 1.1rem; margin: 0 0 10px; }
+p { margin: 0 0 10px; }
+ol { margin: 0 0 12px; padding-left: 22px; }
+ol li { padding: 3px 0; }
+.big { font-size: 2.5rem; line-height: 1.1; font-weight: 700; margin: 2px 0 4px; letter-spacing: -.02em; }
+.big.name { font-size: 1.8rem; }
+.soft { color: var(--soft); font-size: .92rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0 0 14px; }
+.card > p:last-child { margin-bottom: 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.gap { margin-bottom: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: end; }
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.four button { padding: 8px 2px; }
+.ends { display: flex; justify-content: space-between; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.times div { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.times div:first-child { border: 0; }
+.times .next { font-weight: 700; color: var(--main); }
+button, select, input { font: inherit; color: inherit; }
+button, a.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--tint); cursor: pointer; font-weight: 600; text-decoration: none; color: var(--ink); touch-action: manipulation; }
+button.main, a.button.main { background: var(--main); color: var(--on); border-color: var(--main); }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+select, input[type=number], input[type=text], input[type=search] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+input[type=range] { width: 100%; accent-color: var(--main); min-height: 36px; margin: 0; }
+input[type=checkbox], input[type=radio] { width: 22px; height: 22px; accent-color: var(--main); flex: none; margin: 0; }
+label.f { display: block; margin: 0 0 12px; }
+label.f > span { display: block; font-size: .9rem; color: var(--soft); margin-bottom: 4px; }
+label.c { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+details { border-top: 1px solid var(--line); }
+details:first-of-type { border: 0; }
+summary { padding: 12px 0; cursor: pointer; font-weight: 600; }
+summary small { font-weight: 400; font-size: .92rem; color: var(--soft); margin-left: 6px; }
+details > div { padding: 0 0 12px; }
+.pick { flex-wrap: nowrap; padding: 4px 0; }
+.pick a { color: inherit; }
+.pick .play { flex: none; width: 48px; padding: 0; }
+#prayers .prayer { display: grid; grid-template-columns: 5.2em 1fr 5.6em; gap: 10px; align-items: center; padding: 5px 0; }
+#surahs button { width: 100%; display: grid; grid-template-columns: 2.2em 1fr auto; gap: 4px; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px 4px; font-weight: 400; }
+#surahs button[aria-current=true] { background: var(--tint); }
+#surahs .n { color: var(--soft); font-variant-numeric: tabular-nums; }
+#surahs .t { display: block; font-weight: 600; }
+#surahs .a { font-size: 1.25rem; line-height: 1.6; }
+nav { position: fixed; inset: auto 0 0 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); z-index: 2; }
+nav button { flex: 1; max-width: 200px; background: none; border: 0; color: var(--soft); }
+nav button[aria-current=page] { color: var(--main); background: var(--tint); }
+#bar { position: fixed; inset: auto 0 calc(57px + env(safe-area-inset-bottom)) 0; background: var(--card); border-top: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; z-index: 1; }
+#bar button { flex: none; }
+#bartoggle, #barstop { width: 48px; padding: 0; }
+#bartitle, #barsub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#bartitle { font-weight: 600; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+svg.solid { fill: currentColor; stroke: none; }
+#toast { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; width: max-content; max-width: 88vw; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 9; }
+#toast.on { opacity: 1; }
+#clock { position: fixed; inset: 0; z-index: 5; background: #000; color: #cfe0d9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; }
+#cnow { font-size: min(27vw, 9rem); line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+#cnext { font-size: 1.2rem; }
+#cline { max-width: 34em; color: #93a69f; margin: 0; }
+.cnote { font-size: .92rem; color: #93a69f; margin: 0; }
+#clock button { background: #15211d; border-color: #2c3934; color: #cfe0d9; }
+#clock .row { justify-content: center; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adhan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: https://download.quranicaudio.com https://cdn.aladhan.com https://archive.org https://*.archive.org; connect-src 'self' https://api.quran.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Prayer times, the adhan and the Quran on your phone.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f4f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Adhan">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<div id="today">
+  <section class="card" id="install" hidden></section>
+  <section class="card" id="where" hidden>
+    <h2 id="wherehead">Where are you?</h2>
+    <p id="wherenote"></p>
+    <div class="row"><button class="main" data-locate>Use my location</button><button id="byhand">Type it in</button></div>
+  </section>
+  <section class="card" id="next" hidden>
+    <h1 id="nextname"></h1><div class="big" id="nexttime"></div><p class="soft" id="nextin"></p>
+    <div class="row"><button class="main" id="hearadhan"></button><button id="heardua">Play the dua</button></div>
+  </section>
+  <section class="card" id="line" hidden><h1 id="linehead"></h1><p id="linetext"></p><p class="soft" id="linesource"></p></section>
+  <section class="card" id="list" hidden><h2 id="date"></h2><div class="times" id="times"></div></section>
+  <section class="card" id="clockcard" hidden>
+    <h2>Adhan clock</h2>
+    <p class="soft">Phones don’t let a web app make sound while it is closed. Leave this clock open, on a stand or by the bed, and the adhan plays by itself.</p>
+    <button id="startclock">Start the clock</button>
+  </section>
+  <section class="card"><h2>Speakers at home</h2><p class="soft" id="hubnote"></p><div id="hubgo"></div></section>
+</div>
+
+<div id="quran" hidden>
+  <section class="card" id="qnow" hidden>
+    <h1 id="qwhat"></h1><div class="big name" id="qname"></div>
+    <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Place in this surah">
+    <div class="ends soft"><span id="qat"></span><span id="qlen"></span></div>
+    <div class="row four"><button data-do="back">Previous</button><button data-do="toggle" class="main" id="qtoggle">Pause</button><button data-do="next">Next</button><button data-do="stop">Stop</button></div>
+  </section>
+  <section class="card" id="resume" hidden><div class="row"><div class="grow"><h1>Carry on listening</h1><div id="resumewhat"></div></div><button class="main" id="resumego">Play</button></div></section>
+  <section class="card"><h2>Quran</h2>
+    <label class="f"><span>Reciter</span><select id="reciter"></select></label>
+    <div class="two"><label class="f"><span>When a surah ends</span><select id="after"><option value="on">Next surah</option><option value="stop">Stop</option><option value="again">Repeat it</option></select></label>
+    <label class="f"><span>Sleep timer</span><select id="sleep"><option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label></div>
+    <label class="f"><span>Find a surah by name, meaning or number</span><input type="search" id="find" autocomplete="off"></label>
+    <div id="surahs"></div>
+  </section>
+  <p class="soft">Recitations stream from Quran.com, so they need a signal.</p>
+</div>
+
+<div id="settings" hidden>
+  <section class="card"><h2>Recordings</h2><p class="soft">Tap ▶ to listen, then pick one. They stream from the people who publish them, so some are louder than others.</p><div id="slots"></div></section>
+  <section class="card"><h2>Prayer times</h2>
+    <p class="soft">Compare these with your masjid. The location stays on this phone.</p>
+    <div class="row gap"><button data-locate>Use my location</button></div>
+    <div class="two"><label class="f"><span>Latitude</span><input type="number" step="any" min="-90" max="90" data-set="lat" inputmode="text"></label>
+    <label class="f"><span>Longitude</span><input type="number" step="any" min="-180" max="180" data-set="lon" inputmode="text"></label></div>
+    <label class="f"><span>Calculation method</span><select data-set="method"></select></label>
+    <label class="f"><span>Asr</span><select data-set="asr"><option value="earlier">Earlier (Shafi, Maliki, Hanbali)</option><option value="later">Later (Hanafi)</option></select></label>
+    <label class="f"><span>Far north or south</span><select data-set="high"></select></label></section>
+  <section class="card"><h2>Each prayer</h2><p class="soft">What the adhan clock plays, and minutes to add or take away to match your masjid.</p><div id="prayers"></div>
+    <label class="c"><input type="checkbox" id="dua"> Dua after the adhan</label></section>
+  <section class="card"><h2>Speakers at home</h2>
+    <p class="soft">The address your Adhan Hub shows, for example 192.168.1.20:8080. It is kept on this phone only.</p>
+    <label class="f"><span>Hub address</span><input type="text" id="hub" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="none"></label></section>
+  <p class="soft">The reminders give meanings in plain English, not exact quotations.</p>
+</div>
+</main>
+
+<div id="bar" hidden><button id="bartoggle"></button><div class="grow"><div id="bartitle"></div><div class="soft" id="barsub"></div></div><button id="cast" hidden>Speaker</button><button id="barstop" aria-label="Stop"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg></button></div>
+<nav aria-label="Pages"><button data-tab="today" aria-current="page">Today</button><button data-tab="quran">Quran</button><button data-tab="settings">Settings</button></nav>
+
+<div id="clock" role="dialog" aria-modal="true" aria-label="Adhan clock" hidden>
+  <div id="cnow"></div><div id="cnext"></div><p id="cline"></p><p class="cnote" id="cnote"></p>
+  <div class="row"><button id="cstop" hidden>Stop the sound</button><button id="cleave">Leave the clock</button></div>
+</div>
+<div id="toast" role="status"></div>
+<audio id="audio" preload="auto" x-webkit-airplay="allow"></audio>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
